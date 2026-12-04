@@ -77,4 +77,14 @@ return [
     'technologies' => ['HTML', 'CSS', 'JavaScript', 'PHP', 'SQL', 'Bootstrap'],
     'liveUrl' => 'https://rummy.mogicato.ch/',
   ],
+  [
+    'slug' => 'gradia',
+    'title' => 'Gradia',
+    'category' => 'personal',
+    'year' => 'December 2026',
+    'image' => 'assets/images/gradia-dashboard.png',
+    'summary' => 'A full-stack grade tracking web app for Swiss apprentices and Berufsmaturität students. Log assessment grades, track weighted averages by subject and semester, compare with class averages, and use a grade calculator to see what you need to reach a target.',
+    'technologies' => ['React', 'TypeScript', 'Tailwind CSS', 'Java', 'Spring Boot', 'MariaDB', 'Docker', 'OKD', 'Netlify'],
+    'liveUrl' => 'https://gradia-grades.netlify.app/',
+  ],
 ];
