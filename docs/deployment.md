@@ -27,6 +27,13 @@ npm run deploy:dry     # what would be uploaded, and to where — read this line
 npm run deploy         # upload, then size-check what was sent
 ```
 
+**When do you log in?** Only at the moment `npm run deploy` (or `deploy:verify` /
+`deploy:prune`) connects to the server — after the build, never during
+`deploy:dry`. The script prints `🔐 Login — server11.hostfactory.ch`, says whether
+it is using the password from `.env.deploy`, and ends with `✅ Logged in.` If
+`FTP_USER` / `FTP_PASSWORD` are empty in `.env.deploy`, or the server rejects
+them, it asks you to type them right there (hidden, not saved, 3 tries).
+
 Only changed files are uploaded; hashes are tracked in `.deploy-manifest.json`.
 Use `npm run deploy -- --all` to ignore it and re-upload everything.
 

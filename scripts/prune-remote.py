@@ -21,6 +21,8 @@ from datetime import date
 from pathlib import Path
 from ftplib import FTP_TLS, all_errors
 
+from ftp_auth import login
+
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = ROOT / ".deploy-manifest.json"
 BACKUP = ROOT / ".server-backup" / date.today().isoformat()
@@ -48,7 +50,7 @@ def connect(env: dict[str, str]) -> FTP_TLS:
     ctx = ssl.create_default_context(cafile="/etc/ssl/cert.pem")
     ftp = FTP_TLS(context=ctx)
     ftp.connect(env["FTP_HOST"], 21, timeout=60)
-    ftp.login(env["FTP_USER"], env["FTP_PASSWORD"])
+    login(ftp, env)
     ftp.prot_p()
     ftp.cwd(env["FTP_REMOTE_DIR"])
     return ftp

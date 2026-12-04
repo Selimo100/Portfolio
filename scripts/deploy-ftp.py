@@ -30,6 +30,8 @@ import time
 from ftplib import FTP_TLS, all_errors, error_perm
 from pathlib import Path
 
+from ftp_auth import login
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "out"
 MANIFEST = ROOT / ".deploy-manifest.json"
@@ -58,9 +60,9 @@ def load_env() -> dict[str, str]:
         key, value = line.split("=", 1)
         env[key.strip()] = value.strip().strip("\"'")
 
-    for key in ("FTP_HOST", "FTP_USER", "FTP_PASSWORD"):
-        if not env.get(key):
-            sys.exit(f"Missing {key} in .env.deploy")
+    if not env.get("FTP_HOST"):
+        sys.exit("Missing FTP_HOST in .env.deploy")
+    # FTP_USER / FTP_PASSWORD may be empty here: ftp_auth asks for them at login.
 
     env["FTP_REMOTE_DIR"] = "/" + env.get("FTP_REMOTE_DIR", "").strip("/")
     return env
@@ -97,7 +99,7 @@ def local_files() -> list[str]:
 def connect(env: dict[str, str]) -> FTP_TLS:
     ftp = FTP_TLS(context=ssl_context(env))
     ftp.connect(env["FTP_HOST"], 21, timeout=60)
-    ftp.login(env["FTP_USER"], env["FTP_PASSWORD"])
+    login(ftp, env)
     ftp.prot_p()  # Encrypt the data channel, not just the login.
     ftp.cwd(env["FTP_REMOTE_DIR"])
     return ftp
@@ -173,7 +175,7 @@ def main() -> int:
     if dry_run:
         for rel in queue:
             print(f"  would upload  {rel}")
-        print("\nDry run — nothing was uploaded.")
+        print("\nDry run — nothing was uploaded, and no login was needed.")
         return 0
 
     if verify_only:
@@ -206,6 +208,7 @@ def main() -> int:
         print("Nothing changed since the last deploy.")
         return 0
 
+    print("\nNext: connecting to the server — you will be asked to log in if needed.")
     try:
         ftp = connect(env)
     except all_errors as error:
