@@ -17,11 +17,11 @@ export const WEEKLY_SCHEDULE: Record<Weekday, readonly Activity[]> = {
   ],
   wednesday: [{ kind: "work" }],
   thursday: [
-    { kind: "school" },
+    { kind: "bms" },
     { kind: "coaching", start: "17:45", end: "19:30" },
     { kind: "training", start: "19:30", end: "21:00" },
   ],
-  friday: [{ kind: "bms" }],
+  friday: [{ kind: "school" }],
   saturday: [{ kind: "training", start: "09:00", end: "10:30" }],
   sunday: [],
 };

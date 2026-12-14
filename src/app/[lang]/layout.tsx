@@ -3,7 +3,6 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Momo from "@/components/Momo";
 import Document, { SITE_METADATA } from "../document";
-import ArcadeHotkey from "@/components/ArcadeHotkey";
 import { TRANSLATIONS } from "@/lib/content";
 import { PORTFOLIO_COPY } from "@/lib/portfolio-copy";
 import { LANGS, isLang } from "@/lib/i18n";
@@ -33,7 +32,6 @@ export default async function LangLayout({
         <Header lang={lang} nav={t.nav} />
         <div id="main" className="appMain" tabIndex={-1}>{children}</div>
         <Footer lang={lang} t={t} />
-        <ArcadeHotkey />
         <Momo lang={lang} momo={t.momo} />
       </div>
     </Document>

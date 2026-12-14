@@ -46,10 +46,6 @@ const BUGS: { pos: Vec; vel: Vec }[] = [
   { pos: { x: 50, y: 20 }, vel: { x: 22, y: -11 } },
 ];
 
-/**
- * Arrow keys only — the site already uses the plain "A" key to open the arcade,
- * so a WASD scheme would fight with it.
- */
 const KEY_DIRS: Record<string, Vec> = {
   ArrowUp: { x: 0, y: -1 },
   ArrowDown: { x: 0, y: 1 },

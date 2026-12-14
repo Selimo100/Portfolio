@@ -857,12 +857,37 @@ dialog::backdrop {
   color: var(--sub);
   overflow-wrap: anywhere;
 }
+.project-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 18px 0;
+}
+.project-logo {
+  flex: 0 0 80px;
+  height: 80px;
+  display: grid;
+  place-items: center;
+  padding: 7px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 700 32px / 1 Barlow, sans-serif;
+}
+.project-logo[data-dark="true"] {
+  background: #16283a;
+}
+.project-logo img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 9px;
+}
 .gallery {
   display: grid;
   gap: 10px;
   margin: 19px 0;
 }
-.gallery img,
 .gallery video {
   width: 100%;
   max-height: 480px;
@@ -3334,19 +3359,6 @@ dialog::backdrop {
 }
 .dialog-inner {
   min-width: 0;
-}
-.gallery a {
-  display: block;
-}
-.gallery img {
-  height: auto;
-}
-.project-shot {
-  position: relative;
-  aspect-ratio: 1.75;
-}
-.project-shot img {
-  padding: 8px;
 }
 body:has(.site-dialog[open]) {
   overflow: hidden;

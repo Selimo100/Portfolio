@@ -90,7 +90,7 @@ return [
         'professional' => ['Software development', 'Frontend development', 'UI/UX design', 'Artificial intelligence'],
         'karate' => [
             'summary' => 'Selina has practised karate at Kaisho Karate Bassersdorf since 2016 and has also been introduced to elements of Shorin-Ryu. The portfolio has a dedicated Karate page.',
-            'current_belt' => 'Brown Belt, achieved on 18 September 2025',
+            'current_belt' => 'Second brown belt, achieved in December 2026',
             'teaching' => 'Since 2025 she teaches children and youth groups at the club, and completed the J+S 1418Coach course in June 2026.',
             'competitions' => [
                 'Nicki Cup in Austria (2025 and 2026)',

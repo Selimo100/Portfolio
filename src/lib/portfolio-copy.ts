@@ -67,7 +67,7 @@ export const PORTFOLIO_COPY = {
     "details": "Project details",
     "beyond": "Beyond the code",
     "engage": "Sharing what I know",
-    "engageIntro": "At Sunrise’s open morning and taster week, I help students see how an idea can become their first web app.",
+    "engageIntro": "At Sunrise’s open morning and Schnupperwoche, I help students see how an idea can become their first web app.",
     "moreAbout": "See my outreach",
     "dojoTitle": "In the dojo",
     "dojoIntro": "I train and compete with Kaisho. I’ve also coached children since 2025.",
@@ -199,12 +199,12 @@ export const ENGAGEMENT_COPY = {
         "At the Little Scientists robotics workshop, children build their own LEGO robots. Sunrise apprentices help them write their first programs, and the children can see how their code makes the robot move."
       ],
       [
-        "Careers fair",
+        "Berufsmesse",
         "I first met Sunrise at the careers fair as a student. The way the apprentices supported one another stood out and helped me choose where to apply. Later I represented Sunrise at the same fair, answered students’ questions and told them about my apprenticeship."
       ],
       [
-        "Taster week",
-        "I organised the Sunrise taster week with two other apprentices. Five students spent a week building their own web app from scratch and experienced how an idea becomes a working project."
+        "Schnupperwoche",
+        "I organised the Sunrise Schnupperwoche with two other apprentices. Five students spent a week building their own web app from scratch and experienced how an idea becomes a working project."
       ]
     ]
   },
@@ -218,11 +218,11 @@ export const ENGAGEMENT_COPY = {
         "Al laboratorio di robotica di Little Scientists, bambine e bambini costruiscono i propri robot LEGO. Gli apprendisti di Sunrise li aiutano a scrivere i primi programmi e a vedere come il loro codice fa muovere il robot."
       ],
       [
-        "Fiera delle professioni",
+        "Berufsmesse",
         "Ho conosciuto Sunrise alla fiera delle professioni quando andavo ancora a scuola. Il modo in cui gli apprendisti si sostenevano a vicenda mi ha colpita e ha contribuito alla mia scelta. In seguito ho rappresentato Sunrise alla fiera, risposto alle domande e raccontato la mia esperienza."
       ],
       [
-        "Settimana di orientamento",
+        "Schnupperwoche",
         "Con altri due apprendisti ho organizzato la settimana di orientamento di Sunrise. Cinque ragazze e ragazzi hanno creato da zero la propria app web e hanno visto come un’idea può diventare un progetto funzionante."
       ]
     ]

@@ -72,7 +72,7 @@ export const MINIGAME_SECRET: MiniGameFact = {
   id: "fact-secret",
   file: "Trash.txt",
   title: "There is a second easter egg on this site",
-  text: "Close this window, then press the A key anywhere on the site. A little arcade opens in a new tab. You found the file in the Trash, so you get to know about it.",
+  text: "Close this window and choose Arcade under ‘On my desk’ on the homepage. It opens in a new tab.",
 };
 
 export const MINIGAME_STORAGE_KEY = "sm.about.recovered";
@@ -138,7 +138,7 @@ const LOCAL_FACTS = {
     { file: "Alltag.txt", title: "Lehre und BMS-W", text: "Ich mache eine Lehre als Applikationsentwicklerin und besuche daneben die Berufsmaturitätsschule. Zwei Stundenpläne in einem Kalender helfen mir, bewusst zu planen und verständlichen Code zu schreiben." },
     { file: "Offline.txt", title: "Was mir Karate beibringt", text: "Im Kaisho Karate Bassersdorf trage ich den braunen Gürtel, trete in Kata an und unterrichte seit 2025 Kinder. Beim Karate wie beim Refactoring wiederhole ich die Schritte, bis sie sitzen." },
     { file: "Musik.txt", title: "Vier Sprachen und ständig Musik", text: "Ich spreche Deutsch, Italienisch, Englisch und Französisch und lerne Spanisch. Beim Programmieren läuft fast immer Musik. Meine meistgehörten Titel findest du in der Spotify-Karte." },
-    { file: "Papierkorb.txt", title: "Auf der Website steckt noch eine Überraschung", text: "Schliesse dieses Fenster und drücke auf der Website die Taste A. In einem neuen Tab öffnet sich eine kleine Spielhalle." },
+    { file: "Papierkorb.txt", title: "Auf der Website steckt noch eine Überraschung", text: "Schliesse dieses Fenster und wähle auf der Startseite unter «Auf meinem Schreibtisch» die Karte «Arcade». Die Spielhalle öffnet sich in einem neuen Tab." },
   ],
   it: [
     { file: "Origini.txt", title: "Tutto è iniziato dalla curiosità", text: "Nel 2019 volevo capire come funzionassero i siti web, così ne ho creato uno. Poi ho costruito piccoli strumenti per risolvere problemi quotidiani della mia famiglia. È la stessa curiosità che mi accompagna oggi." },
@@ -146,7 +146,7 @@ const LOCAL_FACTS = {
     { file: "Routine.txt", title: "Apprendistato e maturità professionale", text: "Faccio l’apprendistato nello sviluppo di applicazioni e frequento la scuola di maturità professionale. Due orari in un calendario mi aiutano a pianificare bene e a scrivere codice che capirò anche in futuro." },
     { file: "Offline.txt", title: "Cosa mi insegna il karate", text: "Ho la cintura marrone al Kaisho Karate Bassersdorf, gareggio nel kata e dal 2025 insegno ai bambini. Ripeto i gesti finché riescono bene, una pratica che porto anche nel refactoring." },
     { file: "Musica.txt", title: "Quattro lingue e una colonna sonora", text: "Parlo tedesco, italiano, inglese e francese e sto imparando lo spagnolo. Ascolto quasi sempre musica mentre programmo. I brani più ascoltati sono nella scheda Spotify." },
-    { file: "Cestino.txt", title: "Il sito nasconde un’altra sorpresa", text: "Chiudi questa finestra e premi il tasto A sul sito. Una piccola sala giochi si aprirà in una nuova scheda." },
+    { file: "Cestino.txt", title: "Il sito nasconde un’altra sorpresa", text: "Chiudi questa finestra e scegli Arcade nella sezione «Sulla mia scrivania» della pagina iniziale. La sala giochi si aprirà in una nuova scheda." },
   ],
 };
 

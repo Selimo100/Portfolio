@@ -92,8 +92,8 @@ separately in [momo.md](momo.md).
 `public/assets/arcade/` is a self-contained vanilla HTML/CSS/JS bundle with its
 own entry point, styles and per-game scripts. It is intentionally not part of the
 React app: it ships as static files, shares nothing but the theme convention, and
-is excluded from linting for that reason. `ArcadeHotkey` in the Next app is the
-only link between the two.
+is excluded from linting for that reason. The Arcade card in the homepage desk
+section links to the bundle’s entry point.
 
 ## Deployment
 

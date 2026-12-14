@@ -80,7 +80,6 @@ export default function WeekCalendar({ lang, initialToday, initialLabels }: {
             );
           })}
         </div>
-        <p className="calendar-note">{copy.note}</p>
       </section>
     </>
   );

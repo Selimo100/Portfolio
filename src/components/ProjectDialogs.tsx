@@ -44,6 +44,7 @@ function ProjectDetail({ project, lang, onClose }: { project: Project; lang: Lan
   const t = TRANSLATIONS[lang];
   const copy = PORTFOLIO_COPY[lang];
   const details = PROJECT_DETAILS[project.id];
+  const logo = details?.logo ?? { initials: project.name.charAt(0) };
   const [playing, setPlaying] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
 
@@ -54,27 +55,24 @@ function ProjectDetail({ project, lang, onClose }: { project: Project; lang: Lan
   return (
     <Dialog className="project-dialog" title={project.name} label={copy.kinds[project.id as keyof typeof copy.kinds] ?? project.tags.join(" · ")}
       closeLabel={copy.close} onClose={onClose}>
-      <span className="mono">{project.period[lang]}</span>
+      <div className="project-identity">
+        <span className="project-logo" data-dark={"src" in logo && logo.dark} aria-hidden="true">
+          {"src" in logo
+            ? <Image src={`/assets/images/icons/${logo.src}`} alt="" width={64} height={64} />
+            : logo.initials}
+        </span>
+        <span className="mono">{project.period[lang]}</span>
+      </div>
       <p>{project.desc[lang]}</p>
       {details && <p>{details.context[lang]}</p>}
       <ul className="chips" aria-label={EDITORIAL[lang].tech}>
         {project.tags.map((tag) => <li key={tag}>{tag}</li>)}
       </ul>
-      <div className="gallery">
-        <a className="project-shot" href={`/assets/images/${project.shot}`} target="_blank" rel="noreferrer"
-          aria-label={`${EDITORIAL[lang].original} · ${project.name}`}>
-          <Image src={`/assets/images/${project.shot}`} alt={details?.alt[lang] ?? project.name}
-            fill sizes="(max-width: 850px) 93vw, 760px" loading="eager" />
-        </a>
-        {details?.media?.map(({ src, alt, width, height }) => (
-          <a key={src} href={`/assets/images/${src}`} target="_blank" rel="noreferrer">
-            <Image src={`/assets/images/${src}`} alt={alt[lang]} width={width} height={height} />
-          </a>
-        ))}
-        {project.video && playing && (
+      {project.video && playing && (
+        <div className="gallery">
           <video src={`/assets/images/${project.video}`} controls autoPlay playsInline ref={video} aria-label={t.ui.demo} />
-        )}
-      </div>
+        </div>
+      )}
       <div className="actions">
         {project.url && <a className="pill secondary" href={project.url} target="_blank" rel="noreferrer">{EDITORIAL[lang].website} <span aria-hidden="true">↗</span></a>}
         {project.appStore && <a className="pill secondary" href={project.appStore} target="_blank" rel="noreferrer">App Store <span aria-hidden="true">↗</span></a>}
