@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
+import PocketPortfolio from "@/components/PocketPortfolio";
 import ProjectsView from "@/components/ProjectsView";
-import { TRANSLATIONS } from "@/lib/content";
-import { LANGS, isLang, type Lang } from "@/lib/i18n";
+import { EDITORIAL, TRANSLATIONS } from "@/lib/content";
+import { LANGS, isLang } from "@/lib/i18n";
 
 export function generateStaticParams() {
   return LANGS.map((lang) => ({ lang }));
@@ -16,13 +17,16 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 export default async function WorkPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   if (!isLang(lang)) notFound();
-  const t = TRANSLATIONS[lang as Lang];
+  const { work, phone, filters, nav, ui, launch } = TRANSLATIONS[lang];
 
   return (
-    <main className="page shell" style={{ padding: "72px 36px 96px" }}>
-      <h1 className="pageTitle">{t.work.pageTitle}</h1>
-      <p className="lede">{t.work.pageSub}</p>
-      <ProjectsView lang={lang} t={t} />
+    <main className="page shell editorialPage">
+      <header className="tile tilePad pageIntro">
+        <h1 className="pageTitle">{work.pageTitle}</h1>
+        <p className="lede">{EDITORIAL[lang].catalogueIntro}</p>
+      </header>
+      <ProjectsView lang={lang} t={{ filters, ui, launch }} />
+      <PocketPortfolio lang={lang} t={{ phone, filters, nav, ui, launch }} />
     </main>
   );
 }

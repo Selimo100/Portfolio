@@ -1,8 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
-import { PROJECTS, type Project, type Translation } from "@/lib/content";
+import { EDITORIAL, PROJECTS, type Project, type Translation } from "@/lib/content";
 import { href, type Lang } from "@/lib/i18n";
 import { AppleLogo } from "./AppleLogo";
 
@@ -44,7 +45,7 @@ function AppIcon({ id, name, className = "" }: { id: string; name: string; class
       data-pad={icon?.pad ?? false}
       aria-hidden="true"
     >
-      {icon ? <img src={`/assets/images/icons/${icon.src}`} alt="" draggable={false} /> : name.charAt(0)}
+      {icon ? <Image src={`/assets/images/icons/${icon.src}`} alt="" width={64} height={64} draggable={false} /> : name.charAt(0)}
     </span>
   );
 }
@@ -54,7 +55,7 @@ function locale(lang: Lang) {
 }
 
 /**
- * A working phone on the home page: a lock screen, a home screen whose apps
+ * An optional working phone on the Projects page: a lock screen, a home screen whose apps
  * are the projects, and an app view per project. Swipe up on the bottom bar
  * (or click it, or press Esc) to go home; the side button locks it again.
  *
@@ -265,7 +266,7 @@ function AppView({
         {playing && project.video ? (
           <video src={`/assets/images/${project.video}`} controls autoPlay playsInline />
         ) : (
-          <img src={`/assets/images/${project.shot}`} alt="" />
+          <Image src={`/assets/images/${project.shot}`} alt="" width={320} height={200} />
         )}
       </div>
       <div className="phoneAppBody">
@@ -290,7 +291,7 @@ function AppView({
           )}
           {project.url && (
             <a className={project.appStore ? "phoneAppBtn phoneAppBtnGhost" : "phoneAppBtn"} href={project.url} target="_blank" rel="noreferrer">
-              {t.phone.visit}
+              {EDITORIAL[lang].website}
             </a>
           )}
           {project.video && !playing && (

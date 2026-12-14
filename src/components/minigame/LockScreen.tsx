@@ -1,6 +1,6 @@
 "use client";
 
-import { MINIGAME_COPY } from "@/lib/minigame";
+import type { miniGameText } from "@/lib/minigame";
 import { BombIcon } from "./MacIcons";
 
 function formatClock(ms: number) {
@@ -13,9 +13,11 @@ function formatClock(ms: number) {
  * The countdown is driven by the hook, so a refresh cannot skip it.
  */
 export default function LockScreen({
+  copy,
   remaining,
   onResume,
 }: {
+  copy: ReturnType<typeof miniGameText>["copy"];
   remaining: number;
   onResume: () => void;
 }) {
@@ -23,11 +25,11 @@ export default function LockScreen({
 
   return (
     <div className="macLock" role="alert">
-      <div className="macLockBar">{MINIGAME_COPY.lockTitle}</div>
+      <div className="macLockBar">{copy.lockTitle}</div>
       <div className="macLockBody">
         <BombIcon className="macLockIcon" />
         <div>
-          <p className="macLockText">{ready ? MINIGAME_COPY.lockReady : MINIGAME_COPY.lockText}</p>
+          <p className="macLockText">{ready ? copy.lockReady : copy.lockText}</p>
           {ready ? null : (
             <p className="macLockClock" aria-live="off">
               {formatClock(remaining)}
@@ -35,14 +37,14 @@ export default function LockScreen({
           )}
           <p className="srOnly" aria-live="polite">
             {ready
-              ? MINIGAME_COPY.lockReady
-              : `Locked for another ${Math.ceil(remaining / 60000)} minutes.`}
+              ? copy.lockReady
+              : copy.lockMinutes(Math.ceil(remaining / 60000))}
           </p>
         </div>
       </div>
       <div className="macLockActions">
         <button type="button" className="macBtn macBtnDefault" onClick={onResume} disabled={!ready}>
-          {MINIGAME_COPY.lockButton}
+          {copy.lockButton}
         </button>
       </div>
     </div>

@@ -24,7 +24,7 @@ export default [
     rules: {
       /**
        * Several components deliberately set state in a mount effect to pick up
-       * browser-only state (stored theme, stored layout, matchMedia) that the
+       * browser-only state (game progress and browser preferences) that the
        * static export cannot know at prerender time. That is the documented way
        * to stay hydration-safe, so it is reported but does not fail CI.
        */
@@ -34,7 +34,7 @@ export default [
   {
     // The root route is a no-JS fallback for the locale redirect: it must emit a
     // real anchor, because <Link> would need a router that has not booted yet.
-    files: ["src/app/page.tsx"],
+    files: ["src/app/(redirect)/page.tsx"],
     rules: { "@next/next/no-html-link-for-pages": "off" },
   },
 ];

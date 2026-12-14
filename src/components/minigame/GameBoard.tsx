@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { MINIGAME_FACTS, MINIGAME_SECRET } from "@/lib/minigame";
+import { MINIGAME_FACTS, type miniGameText, type MiniGameFact } from "@/lib/minigame";
 import { BugIcon, FloppyIcon, HappyMacIcon, TrashIcon } from "./MacIcons";
 import type { useMiniGame } from "./useMiniGame";
 
@@ -13,9 +13,11 @@ const PAD = [
   { label: "Left", dir: { x: -1, y: 0 }, cls: "macPadLeft", glyph: "◀" },
   { label: "Right", dir: { x: 1, y: 0 }, cls: "macPadRight", glyph: "▶" },
   { label: "Down", dir: { x: 0, y: 1 }, cls: "macPadDown", glyph: "▼" },
-];
+] as const;
 
-export default function GameBoard({ game }: { game: Game }) {
+export default function GameBoard({ game, items, copy }: {
+  game: Game; items: MiniGameFact[]; copy: ReturnType<typeof miniGameText>["copy"];
+}) {
   const boardRef = useRef<HTMLDivElement>(null);
 
   // Take focus when play starts, and take it back after a dialog is dismissed,
@@ -24,6 +26,12 @@ export default function GameBoard({ game }: { game: Game }) {
     if (game.status !== "idle" && !game.popup) boardRef.current?.focus();
   }, [game.status, game.popup]);
 
+  const { setActive, setNudge } = game;
+  useEffect(() => () => {
+    setActive(false);
+    setNudge(null);
+  }, [setActive, setNudge]);
+
   return (
     <div className="macGame">
       <div
@@ -31,7 +39,7 @@ export default function GameBoard({ game }: { game: Game }) {
         className={`macBoard${game.nudged ? " isHit" : ""}`}
         tabIndex={0}
         role="application"
-        aria-label="Mini game board. Use the arrow keys to move and collect files."
+        aria-label={copy.board}
         onFocus={() => game.setActive(true)}
         onBlur={() => {
           game.setActive(false);
@@ -52,7 +60,7 @@ export default function GameBoard({ game }: { game: Game }) {
               aria-hidden="true"
             >
               <FloppyIcon className="macSpriteArt" />
-              <em className="macSpriteLabel">{fact.file}</em>
+              <em className="macSpriteLabel">{items[i].file}</em>
             </span>
           );
         })}
@@ -64,7 +72,7 @@ export default function GameBoard({ game }: { game: Game }) {
             aria-hidden="true"
           >
             <TrashIcon className="macSpriteArt" />
-            <em className="macSpriteLabel">{MINIGAME_SECRET.file}</em>
+            <em className="macSpriteLabel">{items[MINIGAME_FACTS.length].file}</em>
           </span>
         ) : null}
 
@@ -90,22 +98,28 @@ export default function GameBoard({ game }: { game: Game }) {
         {/* Without focus the arrow keys belong to the page, so say so plainly. */}
         {game.active ? null : (
           <span className="macPaused">
-            <b>Click the desktop to take control</b>
-            <em>Then move with the arrow keys</em>
+            <b>{copy.focus}</b>
+            <em>{copy.move}</em>
           </span>
         )}
       </div>
 
-      <div className="macPad" aria-hidden="true">
+      <div className="macPad" role="group" aria-label={copy.pad}>
         {PAD.map((p) => (
           <button
             key={p.label}
             type="button"
             tabIndex={-1}
+            aria-label={copy.directions[p.label]}
             className={`macPadKey ${p.cls}`}
-            onPointerDown={() => game.setNudge(p.dir)}
+            onPointerDown={(event) => {
+              event.preventDefault();
+              boardRef.current?.focus({ preventScroll: true });
+              event.currentTarget.setPointerCapture(event.pointerId);
+              game.setNudge(p.dir);
+            }}
             onPointerUp={() => game.setNudge(null)}
-            onPointerLeave={() => game.setNudge(null)}
+            onLostPointerCapture={() => game.setNudge(null)}
             onPointerCancel={() => game.setNudge(null)}
           >
             {p.glyph}

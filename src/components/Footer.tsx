@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { PAGES, href, pagePath, type Lang } from "@/lib/i18n";
-import type { Translation } from "@/lib/content";
+import { EDITORIAL, type Translation } from "@/lib/content";
 
 /**
  * Two-tier footer carried over from the previous site: brand, tagline and
@@ -23,7 +23,7 @@ export default function Footer({ lang, t }: { lang: Lang; t: Translation }) {
   const socials = [
     { key: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/in/selina-mogicato-4b7a7637a/" },
     { key: "github", label: "GitHub", href: "https://github.com/Selimo100" },
-    { key: "email", label: "Email", href: "mailto:selimo.contact@gmail.com" },
+    { key: "email", label: t.contact.email, href: "mailto:selimo.contact@gmail.com" },
   ] as const;
 
   return (
@@ -50,7 +50,7 @@ export default function Footer({ lang, t }: { lang: Lang; t: Translation }) {
             </div>
           </div>
 
-          <nav className="footerNav" aria-label="Footer">
+          <nav className="footerNav" aria-label={EDITORIAL[lang].footerNav}>
             <ul>
               {PAGES.map((page) => (
                 <li key={page}>

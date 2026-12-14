@@ -18,11 +18,9 @@ export default async function ImprintPage({ params }: { params: Promise<{ lang: 
   const t = TRANSLATIONS[lang as Lang];
 
   return (
-    <main className="page" style={{ maxWidth: 820, margin: "0 auto", padding: "72px 36px 96px" }}>
-      <h1 className="pageTitle" style={{ fontSize: "clamp(34px, 5vw, 48px)" }}>
-        {t.imprint.title}
-      </h1>
-      <dl style={{ marginTop: 38, display: "flex", flexDirection: "column" }}>
+    <main className="page shell editorialPage innerPage innerPageNarrow">
+      <header className="tile tilePad pageIntro"><h1 className="pageTitle">{t.imprint.title}</h1></header>
+      <dl className="tile tilePad imprintList">
         {t.imprintBlocks.map((b) => (
           <div className="imprintRow" key={b.k}>
             <dt className="metaKey" style={{ paddingTop: 3 }}>

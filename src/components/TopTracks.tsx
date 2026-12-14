@@ -110,7 +110,7 @@ export default function TopTracks({ lang }: { lang: Lang }) {
     : music.unavailableLabel;
 
   return (
-    <div className="musicCard" data-reveal="1">
+    <div className="musicCard">
       <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
         <span className="musicPulse" aria-hidden="true" />
         <span className="eyebrow" style={{ fontSize: 10.5 }}>

@@ -1,35 +1,33 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
-type Theme = "dark" | "light";
+function subscribe(callback: () => void) {
+  const observer = new MutationObserver(callback);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  return () => observer.disconnect();
+}
 
-/**
- * Reads whatever the inline boot script already put on <html> so the button
- * label matches the palette on first render.
- */
+function isLight() {
+  return document.documentElement.dataset.theme === "light";
+}
+
 export default function ThemeToggle({ label }: { label: string }) {
-  const [theme, setTheme] = useState<Theme>("dark");
-
-  useEffect(() => {
-    const current = document.documentElement.getAttribute("data-theme");
-    setTheme(current === "light" ? "light" : "dark");
-  }, []);
+  const light = useSyncExternalStore(subscribe, isLight, () => false);
 
   function toggle() {
-    const next: Theme = theme === "dark" ? "light" : "dark";
-    setTheme(next);
-    document.documentElement.setAttribute("data-theme", next);
+    const next = light ? "dark" : "light";
+    document.documentElement.dataset.theme = next;
     try {
       localStorage.setItem("theme", next);
     } catch {
-      /* Private browsing — the choice simply will not persist. */
+      /* The current document still reflects the choice. */
     }
   }
 
   return (
-    <button className="iconBtn" onClick={toggle} title={label} aria-label={label}>
-      <span aria-hidden="true">{theme === "dark" ? "☾" : "☀"}</span>
+    <button type="button" className="iconBtn" onClick={toggle} title={label} aria-label={label} aria-pressed={light}>
+      <span aria-hidden="true">{light ? "☀" : "☾"}</span>
     </button>
   );
 }

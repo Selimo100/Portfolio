@@ -100,7 +100,7 @@ function writeRun(run: RunState) {
   }
 }
 
-export function useMiniGame() {
+export function useMiniGame(enabled: boolean) {
   const [status, setStatus] = useState<Status>("idle");
   const [found, setFound] = useState<string[]>([]);
   const [popup, setPopup] = useState<MiniGameFact | null>(null);
@@ -184,7 +184,7 @@ export function useMiniGame() {
 
   /** The loop runs while the app is open and no dialog is covering it. */
   useEffect(() => {
-    if (status === "idle" || status === "locked" || popup) return;
+    if (!enabled || !active || status === "idle" || status === "locked" || popup) return;
 
     let last = performance.now();
     let raf = 0;
@@ -267,7 +267,7 @@ export function useMiniGame() {
 
     raf = window.requestAnimationFrame(step);
     return () => window.cancelAnimationFrame(raf);
-  }, [status, popup, collect]);
+  }, [enabled, active, status, popup, collect]);
 
   /** One timer drives the lockout countdown; it stops the moment it expires. */
   useEffect(() => {
@@ -286,18 +286,19 @@ export function useMiniGame() {
    * which is what would otherwise leave the player gliding into a wall.
    */
   useEffect(() => {
-    if (status === "idle" || status === "locked" || !active) {
-      keys.current.clear();
+    const held = keys.current;
+    if (!enabled || status === "idle" || status === "locked" || !active) {
+      held.clear();
       return;
     }
 
     const down = (event: KeyboardEvent) => {
       if (!KEY_DIRS[event.key]) return;
       event.preventDefault(); // Stop the page scrolling under the game.
-      keys.current.add(event.key);
+      held.add(event.key);
     };
-    const up = (event: KeyboardEvent) => keys.current.delete(event.key);
-    const clear = () => keys.current.clear();
+    const up = (event: KeyboardEvent) => held.delete(event.key);
+    const clear = () => held.clear();
 
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
@@ -306,9 +307,9 @@ export function useMiniGame() {
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);
       window.removeEventListener("blur", clear);
-      keys.current.clear();
+      held.clear();
     };
-  }, [status, active]);
+  }, [enabled, status, active]);
 
   const setNudge = useCallback((dir: Vec | null) => {
     nudge.current = dir ? { ...dir } : null;
@@ -395,7 +396,7 @@ export function useMiniGame() {
     maxLives: MAX_LIVES,
     /** Milliseconds left on the lockout; 0 once the drive is free again. */
     lockRemaining: lockedUntil ? Math.max(0, lockedUntil - now) : 0,
-    locked: status === "locked",
+    locked: lockedUntil > 0,
     resume,
     active,
     setActive,

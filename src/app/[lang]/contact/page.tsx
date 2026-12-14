@@ -19,14 +19,14 @@ export default async function ContactPage({ params }: { params: Promise<{ lang: 
   const t = TRANSLATIONS[lang as Lang];
 
   return (
-    <main className="page shell" style={{ padding: "72px 36px 96px" }}>
+    <main className="page shell editorialPage innerPage">
       <div className="contactGrid">
-        <div>
+        <div className="tile tilePad pageIntro">
           <h1 className="pageTitle">{t.contact.title}</h1>
-          <p className="lede" style={{ maxWidth: "44ch", marginTop: 22, lineHeight: 1.75 }}>
+          <p className="lede">
             {t.contact.blurb}
           </p>
-          <div style={{ marginTop: 44, display: "flex", flexDirection: "column" }}>
+          <div className="contactLinks">
             {t.links.map((l) => (
               <a
                 className="linkRow"
@@ -40,7 +40,7 @@ export default async function ContactPage({ params }: { params: Promise<{ lang: 
             ))}
           </div>
         </div>
-        <ContactForm t={t.contact} />
+        <ContactForm t={t.contact} lang={lang} />
       </div>
     </main>
   );

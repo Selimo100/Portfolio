@@ -1,70 +1,40 @@
-import type { Lang } from "@/lib/i18n";
-import type { Project, Translation } from "@/lib/content";
+import Image from "next/image";
+import type { ReactNode } from "react";
 import { AppleLogo } from "@/components/AppleLogo";
+import type { Project, Translation } from "@/lib/content";
+import type { Lang } from "@/lib/i18n";
 
-/**
- * A project tile. Links out to the live deployment when the project has one,
- * and is a plain article otherwise.
- */
 export default function ProjectCard({
-  project,
-  lang,
-  filters,
-  pill,
-  reveal = false,
+  project, lang, filters, pill, action, heading: Heading = "h2",
 }: {
   project: Project;
   lang: Lang;
   filters: Translation["filters"];
-  /** Label of the "on the App Store" pill shown on shipped apps. */
-  pill?: string;
-  reveal?: boolean;
+  pill: string;
+  action: ReactNode;
+  heading?: "h2" | "h3";
 }) {
-  const inner = (
-    <>
-      <div className="cardShot">
-        <img src={`/assets/images/${project.shot}`} alt="" loading="lazy" />
-        {project.appStore && pill && <StorePill label={pill} />}
-      </div>
-      <div className="cardBody">
-        <div className="cardMeta">
-          <span className="cardCat">{filters[project.cat]}</span>
-          <span className="cardPeriod">{project.period[lang]}</span>
-        </div>
-        <h3 className="cardName">{project.name}</h3>
-        <p className="cardDesc" style={{ margin: 0 }}>
-          {project.desc[lang]}
-        </p>
-        <div className="tags">
-          {project.tags.map((tag) => (
-            <span className="tag" key={tag}>
-              {tag}
-            </span>
-          ))}
-        </div>
-      </div>
-    </>
-  );
-
-  const props = { className: "card", ...(reveal ? { "data-reveal": "1" } : {}) };
-
-  const link = project.appStore ?? project.url;
-
-  return link ? (
-    <a {...props} href={link} target="_blank" rel="noreferrer">
-      {inner}
-    </a>
-  ) : (
-    <article {...props}>{inner}</article>
-  );
-}
-
-/** The small "On the App Store" marker laid over a card's screenshot. */
-export function StorePill({ label }: { label: string }) {
   return (
-    <span className="storePill">
-      <AppleLogo className="storePillLogo" />
-      {label}
-    </span>
+    <article className="tile projectCard" id={project.id} data-project={project.id}>
+      <div className="projectCover">
+        <Image src={`/assets/images/${project.shot}`} alt="" fill sizes="(max-width: 620px) 100vw, (max-width: 900px) 50vw, 33vw" />
+      </div>
+      <div className="tilePad projectCopy">
+        <div className="projectMeta">
+          <span>{filters[project.cat]}</span>
+          <span>{project.period[lang]}</span>
+        </div>
+        <Heading>{project.name}</Heading>
+        <p>{project.desc[lang]}</p>
+        <div className="projectActions">
+          {action}
+          {project.appStore && (
+            <a className="textAction storeAction" href={project.appStore} target="_blank" rel="noreferrer">
+              <AppleLogo /> {pill}
+            </a>
+          )}
+        </div>
+      </div>
+    </article>
   );
 }

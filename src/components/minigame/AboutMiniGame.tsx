@@ -1,78 +1,86 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { MINIGAME_COPY, MINIGAME_FACTS, MINIGAME_SECRET } from "@/lib/minigame";
+import { useEffect, useRef, useState } from "react";
+import type { Lang } from "@/lib/i18n";
+import { miniGameText, MINIGAME_FACTS } from "@/lib/minigame";
 import GameBoard from "./GameBoard";
 import LockScreen from "./LockScreen";
 import { HappyMacIcon, HeartIcon } from "./MacIcons";
 import RetroMacWindow from "./RetroMacWindow";
 import { UnlockDialog, UnlockList } from "./UnlockPanel";
-import { useMiniGame } from "./useMiniGame";
+import { useMiniGame, type Status } from "./useMiniGame";
 
 const BOOT_MS = 900;
 
-export default function AboutMiniGame() {
-  const game = useMiniGame();
+export default function AboutMiniGame({ lang }: { lang: Lang }) {
   const [open, setOpen] = useState(false);
   const [booting, setBooting] = useState(false);
-  const [view, setView] = useState<"board" | "files">("board");
+  const [choice, setChoice] = useState<{ view: "board" | "files"; status: Status }>();
+  const game = useMiniGame(open && !booting);
+  const { copy, items } = miniGameText(lang);
+  const view = game.status === "complete" && choice?.status !== "complete" ? "files" : (choice?.view ?? "board");
+  const bootTimer = useRef<number | undefined>(undefined);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const launchButton = useRef<HTMLButtonElement>(null);
+  const focused = useRef(false);
 
-  // Finishing the recovery hands the player over to the file list.
+  useEffect(() => () => window.clearTimeout(bootTimer.current), []);
+
   useEffect(() => {
-    if (game.status === "complete") setView("files");
-  }, [game.status]);
+    if (open) {
+      heading.current?.focus();
+      focused.current = true;
+    } else if (focused.current) {
+      launchButton.current?.focus();
+    }
+  }, [open]);
 
-  const launch = () => {
+  function launch() {
+    setChoice(undefined);
     setOpen(true);
     setBooting(true);
-    window.setTimeout(() => {
-      setBooting(false);
+    bootTimer.current = window.setTimeout(() => {
       game.start();
-    }, BOOT_MS);
-  };
+      setBooting(false);
+    }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : BOOT_MS);
+  }
 
-  const statusText = game.locked
-    ? MINIGAME_COPY.statusLocked
-    : game.status === "complete"
-      ? MINIGAME_COPY.statusComplete
-      : game.status === "playing"
-        ? MINIGAME_COPY.statusInProgress
-        : MINIGAME_COPY.statusIdle;
+  function close() {
+    window.clearTimeout(bootTimer.current);
+    game.dismissPopup();
+    setBooting(false);
+    setOpen(false);
+  }
 
-  const hearts = (
-    <span className={`macHearts${game.nudged ? " isHit" : ""}`} aria-label={`${game.lives} of ${game.maxLives} lives left`}>
-      {Array.from({ length: game.maxLives }, (_, i) => (
-        <HeartIcon key={i} className="macHeart" empty={i >= game.lives} />
-      ))}
-    </span>
-  );
+  function select(view: "board" | "files") {
+    setChoice({ view, status: game.status });
+  }
+
+  function restart() {
+    game.replay();
+    setChoice({ view: "board", status: "playing" });
+  }
+
+  const statusText = {
+    idle: copy.statusIdle, playing: copy.statusInProgress, complete: copy.statusComplete, locked: copy.statusLocked,
+  }[game.status];
+  const recovered = `${copy.recovered} ${game.filesFound.length} / ${MINIGAME_FACTS.length}${game.secretFound ? " + 1" : ""}`;
+  const popup = game.popup && items.find((item) => item.id === game.popup?.id);
 
   if (!open) {
     return (
       <section className="miniGameTeaser" aria-labelledby="minigame-headline">
-        <span className="miniGameBadge" aria-hidden="true">
-          <HappyMacIcon className="macSpriteArt" />
-        </span>
+        <span className="miniGameBadge" aria-hidden="true"><HappyMacIcon className="macSpriteArt" /></span>
         <div>
-          <h2 className="miniGameHeadline" id="minigame-headline">
-            {MINIGAME_COPY.headline}
-          </h2>
-          <p className="miniGameSub">{MINIGAME_COPY.subtext}</p>
+          <h2 className="miniGameHeadline" id="minigame-headline">{copy.headline}</h2>
+          <p className="miniGameSub">{copy.subtext}</p>
           <div className="miniGameActions">
-            <button type="button" className="macBtn macBtnDefault" onClick={launch}>
-              {MINIGAME_COPY.button}
-            </button>
-            <button
-              type="button"
-              className="miniGameSkip"
-              onClick={() => {
-                game.revealAll();
-                setOpen(true);
-                setView("files");
-              }}
-            >
-              Reveal without playing
-            </button>
+            <button type="button" className="btn btnGhost" ref={launchButton} onClick={launch}>{copy.button}</button>
+            <button type="button" className="miniGameSkip" onClick={() => {
+              game.revealAll();
+              setChoice({ view: "files", status: "complete" });
+              setOpen(true);
+            }}>{copy.reveal}</button>
           </div>
         </div>
       </section>
@@ -80,106 +88,60 @@ export default function AboutMiniGame() {
   }
 
   return (
-    <section className="miniGameStage" aria-labelledby="minigame-headline">
-      <h2 className="srOnly" id="minigame-headline">
-        {MINIGAME_COPY.headline}
-      </h2>
-
-      <RetroMacWindow
-        title={MINIGAME_COPY.windowTitle}
-        onClose={() => setOpen(false)}
+    <section className="miniGameStage" aria-labelledby="minigame-headline" onKeyDown={(event) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      if (popup) game.dismissPopup();
+      else close();
+    }}>
+      <h2 id="minigame-headline" className="miniGameHeadline" tabIndex={-1} ref={heading}>{copy.headline}</h2>
+      <RetroMacWindow title={copy.windowTitle} closeLabel={copy.close} onClose={close}
         toolbar={
           <>
-            <div className="macTabs" role="group" aria-label="Mini app views">
-              <button
-                type="button"
-                className={`macBtn${view === "board" ? " isActive" : ""}`}
-                onClick={() => setView("board")}
-              >
-                Disk
-              </button>
-              <button
-                type="button"
-                className={`macBtn${view === "files" ? " isActive" : ""}`}
-                onClick={() => setView("files")}
-              >
-                Files
-              </button>
+            <div className="macTabs" role="group" aria-label={copy.views}>
+              <button type="button" className={`macBtn${view === "board" ? " isActive" : ""}`}
+                aria-pressed={view === "board"} onClick={() => select("board")}>{copy.disk}</button>
+              <button type="button" className={`macBtn${view === "files" ? " isActive" : ""}`}
+                aria-pressed={view === "files"} onClick={() => select("files")}>{copy.files}</button>
             </div>
-            {hearts}
-            <span className="macCounter">
-              Files recovered: {game.filesFound.length} / {MINIGAME_FACTS.length}
-              {game.secretFound ? " + 1" : ""}
+            <span className={`macHearts${game.nudged ? " isHit" : ""}`} role="img" aria-label={copy.lives(game.lives, game.maxLives)}>
+              {Array.from({ length: game.maxLives }, (_, i) => <HeartIcon key={i} className="macHeart" empty={i >= game.lives} />)}
             </span>
-            <button type="button" className="macBtn" onClick={game.replay} disabled={game.locked}>
-              Restart
-            </button>
+            <span className="macCounter" role="status">{recovered}</span>
+            <button type="button" className="macBtn" onClick={restart} disabled={booting || game.locked}>{copy.restart}</button>
           </>
         }
-        status={
-          <>
-            <span>{statusText}</span>
-            <span className="macHint">
-              {game.locked
-                ? "Three hearts spent — the drive is cooling down"
-                : "Arrow keys to move · a bug costs one heart"}
-            </span>
-          </>
-        }
+        status={<>
+          <span>{game.locked ? copy.statusLocked : statusText}</span>
+          <span className="macHint">{game.locked ? copy.cooling : copy.controls}</span>
+        </>}
       >
         {booting ? (
           <div className="macBoot" role="status">
             <HappyMacIcon className="macBootIcon" />
-            <p>Welcome to Macintosh</p>
-            <span className="macBootBar" aria-hidden="true">
-              <i />
-            </span>
+            <p>{copy.boot}</p>
+            <span className="macBootBar" aria-hidden="true"><i /></span>
           </div>
         ) : game.locked && view === "board" ? (
-          <LockScreen remaining={game.lockRemaining} onResume={game.resume} />
+          <LockScreen remaining={game.lockRemaining} onResume={game.resume} copy={copy} />
         ) : view === "board" ? (
-          <GameBoard game={game} />
+          <GameBoard game={game} items={items} copy={copy} />
         ) : (
           <div className="macFiles">
-            {game.status === "complete" ? (
-              <p className="macFilesLead">
-                {MINIGAME_COPY.statusComplete}
-                {game.secretFound ? "" : " One more file is still sitting in the Trash."}
-              </p>
-            ) : (
-              <p className="macFilesLead">
-                {game.filesFound.length} of {MINIGAME_FACTS.length} files recovered. Head back to the
-                disk to find the rest.
-              </p>
-            )}
-            <UnlockList found={game.found} />
+            <p className="macFilesLead">
+              {game.status === "complete" ? <>{copy.statusComplete}{!game.secretFound && ` ${copy.secretHint}`}</> : <>{recovered}. {copy.remainingHint}</>}
+            </p>
+            <UnlockList found={game.found} items={items} copy={copy} />
             <div className="macFilesActions">
-              <button type="button" className="macBtn macBtnDefault" onClick={() => setView("board")}>
-                {game.status === "complete" && !game.secretFound ? "Back to disk" : "Keep exploring"}
+              <button type="button" className="macBtn macBtnDefault" onClick={() => select("board")}>
+                {game.status === "complete" && !game.secretFound ? copy.back : copy.explore}
               </button>
-              <button type="button" className="macBtn" onClick={game.replay} disabled={game.locked}>
-                Play again
-              </button>
-              {game.found.length < MINIGAME_FACTS.length + 1 ? (
-                <button type="button" className="miniGameSkip" onClick={game.revealAll}>
-                  Reveal the rest
-                </button>
-              ) : null}
+              <button type="button" className="macBtn" onClick={restart} disabled={game.locked}>{copy.playAgain}</button>
+              {!game.secretFound && <button type="button" className="miniGameSkip" onClick={game.revealAll}>{copy.revealRest}</button>}
             </div>
           </div>
         )}
       </RetroMacWindow>
-
-      {game.popup ? <UnlockDialog fact={game.popup} onClose={game.dismissPopup} /> : null}
-
-      {/* Always-available plain-text copy of everything unlocked, for assistive tech. */}
-      <p className="srOnly" role="status">
-        {game.found
-          .map((id) => [...MINIGAME_FACTS, MINIGAME_SECRET].find((f) => f.id === id))
-          .filter(Boolean)
-          .map((f) => `${f!.title}: ${f!.text}`)
-          .join(" ")}
-      </p>
+      {popup && <UnlockDialog fact={popup} copy={copy} onClose={game.dismissPopup} />}
     </section>
   );
 }

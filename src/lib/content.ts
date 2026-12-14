@@ -21,6 +21,7 @@ export type Project = {
   url?: string;
   /** App Store listing, for apps published on iOS. */
   appStore?: string;
+  source?: string;
   /** Demo clip shown in the detail modal, where one exists. */
   video?: string;
   period: Record<Lang, string>;
@@ -41,33 +42,19 @@ export type Artist = { n: string; name: string; url?: string; image?: string };
 const T = {
   en: {
     nav: { home: "Home", work: "Projects", about: "About", stack: "Stack", karate: "Karate", contact: "Contact" },
-    launch: { eyebrow: "Just launched", title: "Momento is live on the App Store.", blurb: "My first native iOS app is out. Turn photo sets into personal moments — add the story, pick the best shots and export albums straight to Apple Photos. Local-first, so your photos stay on your phone.", badgeTop: "Download on the", badge: "App Store", pill: "On the App Store", more: "Project page" },
-    ui: { gridVariant: "Grid", demo: "Demo video", appStore: "App Store", appStoreLabel: "Download on the App Store" },
-    hero: { hi: "Hi, I'm", eyebrow: "Apprentice Application Developer · Zurich", role: "Apprentice Application Developer", open: "Open to junior roles from 2028", claim: "Structured software, built with care.", blurb: "I design and build modern web and mobile products — from clean, considered frontends to solid backends. Currently completing my apprenticeship as an application developer alongside the Vocational Baccalaureate (BMS-W).", cta: "View my work", cta2: "Get in touch", cta3: "About me" },
-    work: { title: "Selected work", sub: "Different projects, from a native iOS app to my own self-hosted infrastructure.", all: "All projects", pageTitle: "Projects", pageSub: "Mobile apps, club tooling and self-hosted infrastructure. Each entry says what it does, why I built it and what it runs on.", fanHint: "Hover to lift a card, click to open its details.", visit: "Visit project" },
+    launch: { badgeTop: "Download on the", badge: "App Store" },
+    ui: { demo: "Demo video" },
+    hero: { location: "Zurich, Switzerland", cta: "View my work", cta2: "Get in touch" },
+    work: { title: "Selected work", sub: "Different projects, from a native iOS app to my own self-hosted infrastructure.", all: "All projects", pageTitle: "Projects", pageSub: "Mobile apps, club tooling and self-hosted infrastructure. Each entry says what it does, why I built it and what it runs on." },
     phone: { eyebrow: "Pocket portfolio", title: "My projects, as apps.", blurb: "Unlock the phone and open any project like an app. Swipe up from the bottom bar — or press Esc — to go back to the home screen.", label: "Interactive phone with my projects", unlock: "Swipe up to unlock", home: "Go to home screen", lock: "Lock", visit: "Open live", widget: "Apps on this phone" },
-    about: { title: "About", p1: "I am completing my apprenticeship as an application developer while attending the Vocational Baccalaureate School (BMS-W) in Switzerland. My focus lies in clean, scalable, well-structured web applications that are technically solid and pleasant to use.", p2: "I work across the full stack and enjoy the part most people skip: naming things well, keeping architecture legible, and making sure the code still makes sense six months later.", valuesTitle: "What I care about", pathTitle: "Path", cv: "Request my CV" },
+    about: { title: "About", p1: "I am completing my apprenticeship as an application developer while attending the Vocational Baccalaureate School (BMS-W) in Switzerland. My focus lies in clean, scalable, well-structured web applications that are technically solid and pleasant to use.", p2: "I work across the full stack and enjoy the part most people skip: naming things well, keeping architecture legible, and making sure the code still makes sense six months later.", pathTitle: "Timeline", cv: "Request my CV" },
     stack: { title: "Stack", sub: "Tools I use regularly, grouped by where they sit in a project." },
     karate: { eyebrow: "Beyond the screen", title: "Karate — discipline that carries over.", blurb: "I train and help organise at Kaisho Karate Bassersdorf, and now teach children too. The same habits apply to code: repetition, precision, and showing up when it is not convenient.", milestones: "Milestones" },
     contact: { title: "Get in touch", blurb: "Open to apprenticeship follow-ups, junior roles and small freelance builds. Email is the quickest route.", name: "Your name", namePh: "Jane Doe", email: "Your email", emailPh: "you@example.com", message: "Message", messagePh: "What are you working on?", send: "Send message", note: "I usually reply within two days." },
-    cta: { title: "Let's build something that lasts.", blurb: "Looking for a developer who cares about structure as much as the surface? I'd like to hear about it.", button: "Contact me" },
     imprint: { title: "Imprint" },
     footer: { tag: "Passionate about new technologies and software development.", imprint: "Imprint", made: "Made in Zurich, Switzerland", rights: "All rights reserved." },
     momo: { label: "Ask Momo", title: "Momo — site assistant", blurb: "Ask about projects, technologies or the apprenticeship.", note: "Messages are sent to an AI service. Do not enter sensitive information." },
     filters: { all: "All", personal: "Personal", professional: "Professional" },
-    stats: [
-      { value: "2.0 yrs", label: "Professional experience" },
-      { value: "2019", label: "Programming since" },
-      { value: "7", label: "Shipped projects" },
-      { value: "4+", label: "Languages spoken" }
-    ],
-    heroMeta: [
-      { k: "Based in", v: "Zurich, Switzerland" },
-      { k: "Currently", v: "Apprenticeship + BMS-W" },
-      { k: "Focus", v: "Full-stack & mobile" },
-      { k: "Available", v: "From summer 2028" }
-    ],
-    values: ["Clear architecture", "Maintainable code", "Thoughtful user experience", "Real-world usability"],
     timeline: [
       { when: "2026 – present", what: "Apprentice Application Developer", where: "Third year, working across frontend, backend and deployment on real client systems." },
       { when: "2025 – present", what: "Vocational Baccalaureate (BMS-W)", where: "Business-oriented baccalaureate alongside the apprenticeship." },
@@ -75,7 +62,6 @@ const T = {
       { when: "2019", what: "First lines of code", where: "Started programming out of curiosity — websites and small tools for family." }
     ],
     facts: [
-      { k: "Experience", v: "2.0 years professional" },
       { k: "Languages", v: "German · Italian · English · French, learning Spanish" },
       { k: "Interests", v: "Software development, frontend, UI/UX, AI" },
       { k: "Location", v: "Zurich, Switzerland" }
@@ -113,33 +99,19 @@ const T = {
   },
   de: {
     nav: { home: "Start", work: "Projekte", about: "Über mich", stack: "Stack", karate: "Karate", contact: "Kontakt" },
-    launch: { eyebrow: "Neu erschienen", title: "Momento ist jetzt im App Store.", blurb: "Meine erste native iOS-App ist draussen. Verwandle Fotosets in persönliche Momente — Geschichte ergänzen, beste Aufnahmen wählen und Alben direkt nach Apple Fotos exportieren. Local-first: Deine Fotos bleiben auf deinem Handy.", badgeTop: "Laden im", badge: "App Store", pill: "Im App Store", more: "Projektseite" },
-    ui: { gridVariant: "Raster", demo: "Demo-Video", appStore: "App Store", appStoreLabel: "Im App Store laden" },
-    hero: { hi: "Hi, ich bin", eyebrow: "Applikationsentwicklerin in Ausbildung · Zürich", role: "Applikationsentwicklerin in Ausbildung", open: "Offen für Junior-Stellen ab 2028", claim: "Strukturierte Software, mit Sorgfalt gebaut.", blurb: "Ich gestalte und entwickle moderne Web- und Mobile-Produkte — von klaren, durchdachten Frontends bis zu stabilen Backends. Aktuell absolviere ich meine Lehre als Applikationsentwicklerin parallel zur Berufsmaturitätsschule (BMS-W).", cta: "Projekte ansehen", cta2: "Kontakt aufnehmen", cta3: "Über mich" },
-    work: { title: "Ausgewählte Projekte", sub: "Unterschiedliche Projekte, von einer native iOS-App bis zur eigenen Infrastruktur.", all: "Alle Projekte", pageTitle: "Projekte", pageSub: "Mobile Apps, Vereins-Tools und selbst gehostete Infrastruktur. Jeder Eintrag zeigt, was es macht, warum es entstand und worauf es läuft.", fanHint: "Karte zum Anheben antippen, klicken für Details.", visit: "Projekt öffnen" },
+    launch: { badgeTop: "Laden im", badge: "App Store" },
+    ui: { demo: "Demo-Video" },
+    hero: { location: "Zürich, Schweiz", cta: "Projekte ansehen", cta2: "Kontakt aufnehmen" },
+    work: { title: "Ausgewählte Projekte", sub: "Unterschiedliche Projekte, von einer native iOS-App bis zur eigenen Infrastruktur.", all: "Alle Projekte", pageTitle: "Projekte", pageSub: "Mobile Apps, Vereins-Tools und selbst gehostete Infrastruktur. Jeder Eintrag zeigt, was es macht, warum es entstand und worauf es läuft." },
     phone: { eyebrow: "Portfolio für die Hosentasche", title: "Meine Projekte als Apps.", blurb: "Entsperre das Handy und öffne jedes Projekt wie eine App. Vom unteren Balken nach oben wischen — oder Esc drücken —, um zum Home-Bildschirm zurückzukehren.", label: "Interaktives Handy mit meinen Projekten", unlock: "Zum Entsperren nach oben wischen", home: "Zum Home-Bildschirm", lock: "Sperren", visit: "Live öffnen", widget: "Apps auf dem Handy" },
-    about: { title: "Über mich", p1: "Ich absolviere meine Lehre als Applikationsentwicklerin und besuche parallel die Berufsmaturitätsschule (BMS-W). Mein Fokus liegt auf sauberen, skalierbaren und gut strukturierten Webanwendungen, die technisch solide und angenehm zu bedienen sind.", p2: "Ich arbeite über den ganzen Stack und mag genau den Teil, den viele überspringen: gute Benennungen, verständliche Architektur und Code, der auch in sechs Monaten noch Sinn ergibt.", valuesTitle: "Worauf ich achte", pathTitle: "Weg", cv: "CV anfragen" },
+    about: { title: "Über mich", p1: "Ich absolviere meine Lehre als Applikationsentwicklerin und besuche parallel die Berufsmaturitätsschule (BMS-W). Mein Fokus liegt auf sauberen, skalierbaren und gut strukturierten Webanwendungen, die technisch solide und angenehm zu bedienen sind.", p2: "Ich arbeite über den ganzen Stack und mag genau den Teil, den viele überspringen: gute Benennungen, verständliche Architektur und Code, der auch in sechs Monaten noch Sinn ergibt.", pathTitle: "Werdegang", cv: "CV anfragen" },
     stack: { title: "Stack", sub: "Werkzeuge, die ich regelmässig einsetze — nach Projektbereich gruppiert." },
     karate: { eyebrow: "Neben dem Bildschirm", title: "Karate — Disziplin, die übertragbar ist.", blurb: "Ich trainiere und helfe bei der Organisation im Kaisho Karate Bassersdorf und unterrichte inzwischen auch Kinder. Dieselben Gewohnheiten gelten für Code: Wiederholung, Präzision und Dranbleiben, auch wenn es unbequem ist.", milestones: "Meilensteine" },
     contact: { title: "Kontakt", blurb: "Offen für Anschlusslösungen nach der Lehre, Junior-Stellen und kleine Freelance-Projekte. Am schnellsten per E-Mail.", name: "Name", namePh: "Vor- und Nachname", email: "E-Mail", emailPh: "du@beispiel.ch", message: "Nachricht", messagePh: "An was arbeitest du?", send: "Nachricht senden", note: "Antwort in der Regel innert zwei Tagen." },
-    cta: { title: "Bauen wir etwas, das bleibt.", blurb: "Auf der Suche nach einer Entwicklerin, der Struktur so wichtig ist wie die Oberfläche? Ich freue mich auf deine Nachricht.", button: "Kontaktieren" },
     imprint: { title: "Impressum" },
     footer: { tag: "Begeistert von neuen Technologien und Softwareentwicklung.", imprint: "Impressum", made: "Gemacht in Zürich, Schweiz", rights: "Alle Rechte vorbehalten." },
     momo: { label: "Momo fragen", title: "Momo — Seiten-Assistent", blurb: "Frag nach Projekten, Technologien oder der Lehre.", note: "Nachrichten werden an einen KI-Dienst gesendet. Keine sensiblen Daten eingeben." },
     filters: { all: "Alle", personal: "Privat", professional: "Beruflich" },
-    stats: [
-      { value: "2.0 J.", label: "Berufserfahrung" },
-      { value: "2019", label: "Programmiere seit" },
-      { value: "7", label: "Umgesetzte Projekte" },
-      { value: "4+", label: "Gesprochene Sprachen" }
-    ],
-    heroMeta: [
-      { k: "Standort", v: "Zürich, Schweiz" },
-      { k: "Aktuell", v: "Lehre + BMS-W" },
-      { k: "Fokus", v: "Full-Stack & Mobile" },
-      { k: "Verfügbar", v: "Ab Sommer 2028" }
-    ],
-    values: ["Klare Architektur", "Wartbarer Code", "Durchdachte User Experience", "Praxistaugliche Lösungen"],
     timeline: [
       { when: "2026 – heute", what: "Lehre Applikationsentwicklung", where: "Drittes Lehrjahr, Arbeit an Frontend, Backend und Deployment realer Kundensysteme." },
       { when: "2025 – heute", what: "Berufsmaturität (BMS-W)", where: "Kaufmännische Berufsmaturität parallel zur Lehre." },
@@ -147,7 +119,6 @@ const T = {
       { when: "2019", what: "Erste Zeilen Code", where: "Aus Neugier begonnen — Websites und kleine Tools für die Familie." }
     ],
     facts: [
-      { k: "Erfahrung", v: "2.0 Jahre beruflich" },
       { k: "Sprachen", v: "Deutsch · Italienisch · Englisch · Französisch, lerne Spanisch" },
       { k: "Interessen", v: "Softwareentwicklung, Frontend, UI/UX, KI" },
       { k: "Standort", v: "Zürich, Schweiz" }
@@ -185,33 +156,19 @@ const T = {
   },
   it: {
     nav: { home: "Home", work: "Progetti", about: "Chi sono", stack: "Stack", karate: "Karate", contact: "Contatto" },
-    launch: { eyebrow: "Appena lanciata", title: "Momento è disponibile sull'App Store.", blurb: "La mia prima app iOS nativa è uscita. Trasforma set di foto in momenti personali — aggiungi la storia, scegli le foto migliori ed esporta album direttamente in Apple Foto. Local-first: le tue foto restano sul tuo telefono.", badgeTop: "Scarica su", badge: "App Store", pill: "Sull'App Store", more: "Pagina del progetto" },
-    ui: { gridVariant: "Griglia", demo: "Video demo", appStore: "App Store", appStoreLabel: "Scarica su App Store" },
-    hero: { hi: "Ciao, sono", eyebrow: "Sviluppatrice di applicazioni in formazione · Zurigo", role: "Sviluppatrice di applicazioni in formazione", open: "Disponibile per ruoli junior dal 2028", claim: "Software strutturato, costruito con cura.", blurb: "Progetto e realizzo prodotti web e mobile moderni — da frontend puliti e ragionati a backend solidi. Attualmente completo il mio apprendistato come sviluppatrice di applicazioni insieme alla maturità professionale (BMS-W).", cta: "Vedi i progetti", cta2: "Contattami", cta3: "Chi sono" },
-    work: { title: "Progetti selezionati", sub: "Diversi progetti, da un'app iOS nativa alla mia infrastruttura autogestita.", all: "Tutti i progetti", pageTitle: "Progetti", pageSub: "App mobile, strumenti per il club e infrastruttura autogestita. Ogni voce spiega cosa fa, perché l'ho creata e su cosa gira.", fanHint: "Passa il mouse per sollevare una carta, clicca per i dettagli.", visit: "Apri il progetto" },
+    launch: { badgeTop: "Scarica su", badge: "App Store" },
+    ui: { demo: "Video demo" },
+    hero: { location: "Zurigo, Svizzera", cta: "Vedi i progetti", cta2: "Contattami" },
+    work: { title: "Progetti selezionati", sub: "Diversi progetti, da un'app iOS nativa alla mia infrastruttura autogestita.", all: "Tutti i progetti", pageTitle: "Progetti", pageSub: "App mobile, strumenti per il club e infrastruttura autogestita. Ogni voce spiega cosa fa, perché l'ho creata e su cosa gira." },
     phone: { eyebrow: "Portfolio tascabile", title: "I miei progetti, come app.", blurb: "Sblocca il telefono e apri ogni progetto come un'app. Scorri in su dalla barra in basso — o premi Esc — per tornare alla schermata Home.", label: "Telefono interattivo con i miei progetti", unlock: "Scorri in su per sbloccare", home: "Torna alla schermata Home", lock: "Blocca", visit: "Apri live", widget: "App sul telefono" },
-    about: { title: "Chi sono", p1: "Sto completando l'apprendistato come sviluppatrice di applicazioni, frequentando in parallelo la scuola di maturità professionale (BMS-W). Mi concentro su applicazioni web pulite, scalabili e ben strutturate, solide tecnicamente e piacevoli da usare.", p2: "Lavoro su tutto lo stack e mi piace proprio la parte che molti saltano: dare buoni nomi, mantenere l'architettura leggibile e scrivere codice che avrà senso anche fra sei mesi.", valuesTitle: "Cosa mi importa", pathTitle: "Percorso", cv: "Richiedi il CV" },
+    about: { title: "Chi sono", p1: "Sto completando l'apprendistato come sviluppatrice di applicazioni, frequentando in parallelo la scuola di maturità professionale (BMS-W). Mi concentro su applicazioni web pulite, scalabili e ben strutturate, solide tecnicamente e piacevoli da usare.", p2: "Lavoro su tutto lo stack e mi piace proprio la parte che molti saltano: dare buoni nomi, mantenere l'architettura leggibile e scrivere codice che avrà senso anche fra sei mesi.", pathTitle: "Percorso", cv: "Richiedi il CV" },
     stack: { title: "Stack", sub: "Strumenti che uso regolarmente, raggruppati per ambito di progetto." },
     karate: { eyebrow: "Oltre lo schermo", title: "Karate — disciplina che si trasferisce.", blurb: "Mi alleno e aiuto nell'organizzazione al Kaisho Karate Bassersdorf, e ora insegno anche ai bambini. Le stesse abitudini valgono per il codice: ripetizione, precisione e costanza anche quando non è comodo.", milestones: "Tappe" },
     contact: { title: "Contatto", blurb: "Disponibile per opportunità dopo l'apprendistato, ruoli junior e piccoli progetti freelance. La via più rapida è l'email.", name: "Nome", namePh: "Nome e cognome", email: "Email", emailPh: "tu@esempio.ch", message: "Messaggio", messagePh: "A cosa stai lavorando?", send: "Invia messaggio", note: "Rispondo di solito entro due giorni." },
-    cta: { title: "Costruiamo qualcosa che duri.", blurb: "Cerchi una sviluppatrice attenta alla struttura tanto quanto alla superficie? Mi farebbe piacere sentirti.", button: "Scrivimi" },
     imprint: { title: "Note legali" },
     footer: { tag: "Appassionata di nuove tecnologie e sviluppo software.", imprint: "Note legali", made: "Fatto a Zurigo, Svizzera", rights: "Tutti i diritti riservati." },
     momo: { label: "Chiedi a Momo", title: "Momo — assistente del sito", blurb: "Chiedi di progetti, tecnologie o apprendistato.", note: "I messaggi vengono inviati a un servizio IA. Non inserire dati sensibili." },
     filters: { all: "Tutti", personal: "Personale", professional: "Professionale" },
-    stats: [
-      { value: "2.0 anni", label: "Esperienza professionale" },
-      { value: "2019", label: "Programmo dal" },
-      { value: "7", label: "Progetti realizzati" },
-      { value: "4+", label: "Lingue parlate" }
-    ],
-    heroMeta: [
-      { k: "Sede", v: "Zurigo, Svizzera" },
-      { k: "Attualmente", v: "Apprendistato + BMS-W" },
-      { k: "Focus", v: "Full-stack e mobile" },
-      { k: "Disponibile", v: "Dall'estate 2028" }
-    ],
-    values: ["Architettura chiara", "Codice mantenibile", "Esperienza utente curata", "Usabilità reale"],
     timeline: [
       { when: "2026 – oggi", what: "Apprendistato sviluppo applicazioni", where: "Terzo anno, lavoro su frontend, backend e deployment di sistemi reali." },
       { when: "2025 – oggi", what: "Maturità professionale (BMS-W)", where: "Maturità commerciale in parallelo all'apprendistato." },
@@ -219,7 +176,6 @@ const T = {
       { when: "2019", what: "Prime righe di codice", where: "Iniziato per curiosità — siti e piccoli strumenti per la famiglia." }
     ],
     facts: [
-      { k: "Esperienza", v: "2.0 anni professionali" },
       { k: "Lingue", v: "Tedesco · Italiano · Inglese · Francese, sto imparando lo spagnolo" },
       { k: "Interessi", v: "Sviluppo software, frontend, UI/UX, IA" },
       { k: "Sede", v: "Zurigo, Svizzera" }
@@ -266,10 +222,10 @@ const MOMO_Q = {
 const PROJECTS: Project[] = [
   { id: "momento", url: "https://momento.mogicato.ch/", appStore: "https://apps.apple.com/ch/app/momento-moments/id6797451975", name: "Momento App", cat: "personal", shot: "momento_app_card.png", tags: ["Swift"],
     period: { en: "Jun 2026 – present", de: "Juni 2026 – heute", it: "Giu 2026 – oggi" },
-    desc: { en: "A local-first iOS app for turning photo sets into personal moments — adding the story, picking the best shots and exporting albums straight to Apple Photos. Now available on the App Store.", de: "Eine local-first iOS-App, die Fotosets in persönliche Momente verwandelt — Geschichte ergänzen, beste Aufnahmen wählen, Album direkt nach Apple Fotos exportieren. Jetzt im App Store erhältlich.", it: "Un'app iOS local-first che trasforma set di foto in momenti personali — aggiungi la storia, scegli le foto migliori, esporta album in Apple Foto. Ora disponibile sull'App Store." } },
+    desc: { en: "A local-first iOS app that turns photo sets into stories you can curate and export as albums to Apple Photos.", de: "Eine local-first iOS-App, mit der du aus deinen Fotos Geschichten machst und die besten Aufnahmen als Alben nach Apple Fotos exportierst.", it: "Un’app iOS local-first per raccontare storie con le tue foto, scegliere gli scatti migliori ed esportarli come album in Apple Foto." } },
   { id: "vibra", url: "https://selina.mogicato.ch/vibra", name: "Vibra", cat: "personal", shot: "vibra.svg", tags: ["Spotify Developer API", 'TypeScript'],
     period: { en: "Aug 2026", de: "Aug 2026", it: "Ago 2026" },
-    desc: { en: "My own music player powered by Spotify, built as a private project to give listening a more personal interface and flow.", de: "Mein eigener Musikplayer auf Basis von Spotify, als privates Projekt gebaut, um dem Hören eine persönlichere Oberfläche und Bedienung zu geben.", it: "Il mio music player personale basato su Spotify, creato come progetto privato per dare all'ascolto un'interfaccia e un flusso piu personali." } },
+    desc: { en: "My own music player powered by Spotify, built as a private project to give listening a more personal interface and flow.", de: "Mein eigener Musikplayer auf Basis von Spotify, als privates Projekt gebaut, um dem Hören eine persönlichere Oberfläche und Bedienung zu geben.", it: "Il mio music player personale basato su Spotify, creato come progetto privato per dare all'ascolto un'interfaccia e un flusso più personali." } },
   { id: "homelab", name: "HomeLab", cat: "personal", shot: "homelab_card.png", tags: ["Linux", "Docker", "Nginx"],
     period: { en: "Feb 2026 – present", de: "Feb 2026 – heute", it: "Feb 2026 – oggi" },
     desc: { en: "A self-built homelab on a 2012 MacBook Pro: containers, reverse proxying and monitoring on real hardware, hosting my own projects.", de: "Ein selbst gebautes Homelab auf einem MacBook Pro von 2012: Container, Reverse Proxy und Monitoring auf echter Hardware — hostet meine eigenen Projekte.", it: "Un homelab autocostruito su un MacBook Pro del 2012: container, reverse proxy e monitoraggio su hardware reale, ospita i miei progetti." } },
@@ -281,13 +237,13 @@ const PROJECTS: Project[] = [
     desc: { en: "A dedicated portfolio for my professional environment, showing projects, achievements and technical growth within the apprenticeship.", de: "Ein eigenes Portfolio für mein berufliches Umfeld: Projekte, Erfolge und technische Entwicklung während der Lehre.", it: "Un portfolio dedicato al mio ambiente professionale: progetti, risultati e crescita tecnica durante l'apprendistato." } },
   { id: "kaisho", url: "https://kaisho-dojotime.netlify.app/", name: "Kaisho DojoTime", cat: "personal", shot: "kaisho_dojotime_card.png", tags: ["TypeScript", "Supabase", "React"],
     period: { en: "2025", de: "2025", it: "2025" },
-    desc: { en: "An organisation tool developed for my Karate club, Kaisho Karate Bassersdorf. It helps manage training schedules, trainer assignments and club events efficiently, streamlining club administration and improving communication.", de: "Ein Organisationstool für meinen Karateverein: Trainingsplan, Trainerzuteilung und Vereinsanlässe an einem Ort.", it: "Uno strumento organizzativo per il mio club di karate: orari, assegnazione allenatori ed eventi in un unico posto." } },
+    desc: { en: "A tool for my karate club that brings training schedules, instructor assignments and club events into one place.", de: "Ein Organisationstool für meinen Karateverein: Trainingsplan, Trainerzuteilung und Vereinsanlässe an einem Ort.", it: "Uno strumento organizzativo per il mio club di karate: orari, assegnazione allenatori ed eventi in un unico posto." } },
   { id: "rummy", url: "https://rummy.mogicato.ch/", name: "Rummy Website", cat: "personal", shot: "rummy_card.png", tags: ["PHP", "SQL", "Bootstrap"],
     period: { en: "2024", de: "2024", it: "2024" },
     desc: { en: "A web tool for managing Rummy games with an intuitive scoring UI. Originally my final secondary school project, still used by my family.", de: "Ein Web-Tool zum Verwalten von Rummy-Partien mit intuitiver Punkteoberfläche. Ursprünglich meine Abschlussarbeit der Sekundarschule — bis heute im Familiengebrauch.", it: "Uno strumento web per gestire partite di Rummy con un'interfaccia punteggi intuitiva. Nato come progetto finale di scuola media, usato ancora in famiglia." } },
-  { id: "gradia", url: "https://gradia-grades.netlify.app/", name: "Gradia", cat: "personal", shot: "gradia-dashboard.png", tags: ["React", "TypeScript", "Tailwind CSS", "Java", "Spring Boot", "MariaDB", "Docker", "OKD", "Netlify"],
+  { id: "gradia", url: "https://gradia-grades.netlify.app/", source: "https://github.com/Selimo100/Gradia", name: "Gradia", cat: "personal", shot: "gradia-dashboard.png", tags: ["React", "TypeScript", "Tailwind CSS", "Java", "Spring Boot", "MariaDB", "Docker", "OKD", "Netlify"],
     period: { en: "Dec 2026", de: "Dez 2026", it: "Dic 2026" },
-    desc: { en: "A full-stack grade tracking app for Swiss apprentices and Berufsmaturität students. Log assessment grades, track weighted averages by subject and semester, and compare with class averages you enter. A grade calculator shows how future assessments affect your averages and which grades you need to reach a target. Source: github.com/Selimo100/Gradia", de: "Eine Full-Stack-Notenverwaltung für Lernende und Berufsmaturitätsschüler:innen in der Schweiz. Prüfungsnoten erfassen, gewichtete Durchschnitte pro Fach und Semester verfolgen und mit selbst eingetragenen Klassenschnitten vergleichen. Der Notenrechner zeigt, wie sich künftige Prüfungen auf den Schnitt auswirken und welche Note für ein Ziel nötig ist. Quellcode: github.com/Selimo100/Gradia", it: "Un'app full-stack per tenere traccia dei voti, pensata per apprendisti e studenti della maturità professionale in Svizzera. Registra i voti, segui le medie ponderate per materia e semestre e confrontale con le medie di classe inserite da te. Il calcolatore mostra l'effetto dei prossimi esami sulla media e quali voti servono per un obiettivo. Codice: github.com/Selimo100/Gradia" } },
+    desc: { en: "A full-stack app for Swiss apprentices to track grades, calculate weighted averages and plan for a target grade.", de: "Eine Full-Stack-App für Lernende in der Schweiz, um Noten zu erfassen, gewichtete Durchschnitte zu berechnen und eine Zielnote zu planen.", it: "Un’app full-stack per apprendisti in Svizzera che registra i voti, calcola le medie ponderate e aiuta a raggiungere un voto obiettivo." } },
 ];
 
 const STACK: StackGroup[] = [
@@ -336,3 +292,185 @@ export const IMPRINT: Record<Lang, ImprintBlock[]> = {
 };
 export const MUSIC_COPY: Record<Lang, { label: string; sub: string; intro: string; tracksLabel: string; artistsLabel: string; updatedLabel: string; nextRefreshLabel: string; refreshInLabel: string; unavailableLabel: string }> = MUSIC;
 export { PROJECTS, STACK, LANGS as LANG_OPTIONS, TRACKS as FALLBACK_TRACKS, ARTISTS as FALLBACK_ARTISTS };
+
+export const EDITORIAL = {
+  en: {
+    role: "Application development apprentice · Vocational Baccalaureate (BMS-W)",
+    builds: "I build web applications and iOS apps, from the interface to the backend.",
+    catalogueIntro: "Native iOS, full-stack web apps and my own infrastructure. Browse the projects for the story, tools and links behind each one.",
+    teachingTitle: "Sharing what I know",
+    teachingIntro: "I introduce students to IT at Sunrise, help them build their first web apps and teach karate to children.",
+    outreach: [
+      { title: "IT information morning", text: "I hosted an information morning at Sunrise for secondary school students. I explained what working in IT at Sunrise looks like and introduced them to the application development apprenticeship." },
+      { title: "Work experience week", text: "I organised the week with two other apprentices and helped five students build a web app from scratch." },
+      { title: "Teaching karate", text: "I teach children at Kaisho Karate Bassersdorf. At the Zurich cantonal championships I coached our children in kata and team kata." },
+    ],
+    skillsTitle: "Tools in practice",
+    skills: [
+      { title: "Swift", text: "I built Momento’s native iOS photo workflow and its export to Apple Photos." },
+      { title: "React, TypeScript & Spring Boot", text: "I built Gradia’s grade dashboard in React and TypeScript, with a Spring Boot backend." },
+      { title: "Linux, Docker & Nginx", text: "I run containers and a reverse proxy for my own projects on repurposed hardware." },
+    ],
+    gameTitle: "The retro desktop",
+    gameTeaser: "Recover files on a little desktop to discover a few personal stories.",
+    gameLink: "Explore the mini-game",
+    contactIntro: "Have a project in mind or want to talk about my work? Send me a message.",
+    atWork: "Selina Mogicato at work",
+    allTools: "See the full stack",
+    filter: "Filter projects by category",
+    inCatalogue: "View in catalogue",
+    details: "Project details",
+    close: "Close",
+    original: "Open original image",
+    website: "Website",
+    source: "Source code",
+    tech: "Technologies",
+    openPocket: "Open simulator",
+    hidePocket: "Hide simulator",
+    skip: "Skip to content",
+    mainNav: "Main navigation",
+    footerNav: "Footer navigation",
+    language: "Language",
+    theme: "Light theme",
+    formSuccess: "Thanks, your message was sent.",
+    formInvalid: "Enter your name, a valid email address and a message.",
+    formError: "Your message could not be sent. Please email me directly.",
+    momoTyping: "Momo is typing",
+    momoSend: "Send to Momo",
+    momoUnavailable: "Momo is currently unavailable.",
+  },
+  de: {
+    role: "Lehre als Applikationsentwicklerin · Berufsmaturität (BMS-W)",
+    builds: "Ich entwickle Webanwendungen und iOS-Apps, von der Oberfläche bis zum Backend.",
+    catalogueIntro: "Native iOS-Apps, Full-Stack-Webanwendungen und eigene Infrastruktur. Zu jedem Projekt findest du Hintergrund, Technologien und Links.",
+    teachingTitle: "Wissen weitergeben",
+    teachingIntro: "Bei Sunrise gebe ich Jugendlichen Einblick in die IT und begleite sie bei ihrer ersten Web-App. Im Karateverein unterrichte ich Kinder.",
+    outreach: [
+      { title: "Infomorgen", text: "Ich leitete den Infomorgen bei Sunrise für Schülerinnen und Schüler der Sekundarschule. Ich erklärte ihnen, wie der IT-Alltag bei Sunrise aussieht, und stellte die Lehre in der Applikationsentwicklung vor." },
+      { title: "Schnupperwoche", text: "Ich organisierte die Woche mit zwei anderen Lernenden und begleitete fünf Schülerinnen und Schüler dabei, eine Web-App von Grund auf zu bauen." },
+      { title: "Karate unterrichten", text: "Ich unterrichte Kinder im Kaisho Karate Bassersdorf. An den Zürcher Kantonalmeisterschaften coachte ich unsere Kinder in Kata und Team-Kata." },
+    ],
+    skillsTitle: "Technologien im Einsatz",
+    skills: [
+      { title: "Swift", text: "Für Momento entwickelte ich den nativen iOS-Fotoablauf samt Export nach Apple Fotos." },
+      { title: "React, TypeScript & Spring Boot", text: "Gradias Notenübersicht entstand mit React und TypeScript, das Backend mit Spring Boot." },
+      { title: "Linux, Docker & Nginx", text: "Auf einem älteren Rechner betreibe ich Container und einen Reverse Proxy für eigene Projekte." },
+    ],
+    gameTitle: "Der Retro-Desktop",
+    gameTeaser: "Stelle Dateien auf einem kleinen Desktop wieder her und entdecke persönliche Geschichten.",
+    gameLink: "Zum Minispiel",
+    contactIntro: "Hast du ein Projekt im Kopf oder möchtest du über meine Arbeit sprechen? Schreib mir.",
+    atWork: "Selina Mogicato bei der Arbeit",
+    allTools: "Zum vollständigen Stack",
+    filter: "Projekte nach Kategorie filtern",
+    inCatalogue: "Im Katalog ansehen",
+    details: "Projektdetails",
+    close: "Schliessen",
+    original: "Originalbild öffnen",
+    website: "Website",
+    source: "Quellcode",
+    tech: "Technologien",
+    openPocket: "Simulator öffnen",
+    hidePocket: "Simulator ausblenden",
+    skip: "Zum Inhalt springen",
+    mainNav: "Hauptnavigation",
+    footerNav: "Navigation in der Fusszeile",
+    language: "Sprache",
+    theme: "Helles Design",
+    formSuccess: "Danke, deine Nachricht wurde gesendet.",
+    formInvalid: "Gib deinen Namen, eine gültige E-Mail-Adresse und eine Nachricht ein.",
+    formError: "Die Nachricht konnte nicht gesendet werden. Schreib mir bitte direkt per E-Mail.",
+    momoTyping: "Momo schreibt",
+    momoSend: "An Momo senden",
+    momoUnavailable: "Momo ist gerade nicht verfügbar.",
+  },
+  it: {
+    role: "Apprendistato nello sviluppo di applicazioni · Maturità professionale (BMS-W)",
+    builds: "Sviluppo applicazioni web e app iOS, dall’interfaccia al backend.",
+    catalogueIntro: "App iOS native, applicazioni web full-stack e infrastruttura personale. Per ogni progetto trovi il contesto, le tecnologie e i link.",
+    teachingTitle: "Condividere ciò che so",
+    teachingIntro: "A Sunrise presento l’informatica a studenti e studentesse delle scuole, li aiuto a creare la loro prima app web e insegno karate ai bambini.",
+    outreach: [
+      { title: "Mattinata informativa", text: "Ho condotto la mattinata informativa di Sunrise per le classi della scuola secondaria. Ho spiegato com’è lavorare nell’IT a Sunrise e presentato l’apprendistato nello sviluppo di applicazioni." },
+      { title: "Settimana di orientamento", text: "Ho organizzato la settimana con altri due apprendisti e seguito cinque studenti nella creazione di un’app web da zero." },
+      { title: "Insegnare karate", text: "Insegno ai bambini del Kaisho Karate Bassersdorf. Ai campionati cantonali di Zurigo li ho allenati nel kata individuale e a squadre." },
+    ],
+    skillsTitle: "Tecnologie in pratica",
+    skills: [
+      { title: "Swift", text: "Ho sviluppato la gestione nativa delle foto in Momento e l’esportazione in Apple Foto." },
+      { title: "React, TypeScript e Spring Boot", text: "Ho sviluppato la panoramica dei voti di Gradia in React e TypeScript e il backend in Spring Boot." },
+      { title: "Linux, Docker e Nginx", text: "Gestisco container e un reverse proxy per i miei progetti su hardware riutilizzato." },
+    ],
+    gameTitle: "Il desktop rétro",
+    gameTeaser: "Recupera i file di un piccolo desktop per scoprire alcune storie personali.",
+    gameLink: "Esplora il minigioco",
+    contactIntro: "Hai un progetto in mente o vuoi parlare del mio lavoro? Scrivimi.",
+    atWork: "Selina Mogicato al lavoro",
+    allTools: "Vedi lo stack completo",
+    filter: "Filtra i progetti per categoria",
+    inCatalogue: "Vedi nel catalogo",
+    details: "Dettagli del progetto",
+    close: "Chiudi",
+    original: "Apri l’immagine originale",
+    website: "Sito web",
+    source: "Codice sorgente",
+    tech: "Tecnologie",
+    openPocket: "Apri il simulatore",
+    hidePocket: "Nascondi il simulatore",
+    skip: "Vai al contenuto",
+    mainNav: "Navigazione principale",
+    footerNav: "Navigazione a piè di pagina",
+    language: "Lingua",
+    theme: "Tema chiaro",
+    formSuccess: "Grazie, il tuo messaggio è stato inviato.",
+    formInvalid: "Inserisci il tuo nome, un indirizzo email valido e un messaggio.",
+    formError: "Non è stato possibile inviare il messaggio. Scrivimi direttamente via email.",
+    momoTyping: "Momo sta scrivendo",
+    momoSend: "Invia a Momo",
+    momoUnavailable: "Momo non è disponibile al momento.",
+  },
+};
+
+type LocalText = Record<Lang, string>;
+type ProjectMedia = { src: string; alt: LocalText; width: number; height: number };
+
+export const PROJECT_DETAILS: Record<string, { alt: LocalText; context: LocalText; media?: ProjectMedia[] }> = {
+  momento: {
+    alt: { en: "Momento’s flower-shaped app icon", de: "Blumenförmiges App-Symbol von Momento", it: "Icona a forma di fiore di Momento" },
+    context: { en: "I built the native app in Swift so that people can select photos and add context while keeping their library on their own device.", de: "Ich habe die native App in Swift entwickelt, damit man Fotos auswählen und mit Erinnerungen ergänzen kann. Die Fotomediathek bleibt dabei auf dem eigenen Gerät.", it: "Ho sviluppato l’app nativa in Swift per permettere di selezionare le foto e aggiungere ricordi, mantenendo la libreria sul proprio dispositivo." },
+    media: [{ src: "momento_app_project.png", width: 500, height: 500, alt: { en: "Original Momento app artwork", de: "Originales App-Motiv von Momento", it: "Grafica originale dell’app Momento" } }],
+  },
+  gradia: {
+    alt: { en: "Gradia dashboard showing subjects, recent grades and weighted averages", de: "Gradia-Dashboard mit Fächern, aktuellen Noten und gewichteten Durchschnitten", it: "Dashboard di Gradia con materie, voti recenti e medie ponderate" },
+    context: { en: "I built the React and TypeScript dashboard and the Spring Boot backend. The calculator shows how future assessments could change a weighted average, and students can also enter class averages for comparison.", de: "Ich habe das Dashboard mit React und TypeScript und das Backend mit Spring Boot umgesetzt. Im Rechner lässt sich prüfen, wie sich weitere Prüfungen auf den Schnitt auswirken. Zum Vergleich können Lernende Klassenschnitte eintragen.", it: "Ho sviluppato il dashboard in React e TypeScript e il backend in Spring Boot. Il calcolatore mostra come le prossime verifiche potrebbero cambiare la media ponderata. Gli studenti possono anche inserire le medie di classe per confrontarle." },
+  },
+  vibra: {
+    alt: { en: "Vibra’s violet V icon", de: "Violettes Vibra-Logo", it: "Logo viola di Vibra" },
+    context: { en: "I designed the listening interface in TypeScript and connected it to the Spotify Developer API.", de: "Ich habe die Oberfläche in TypeScript umgesetzt und mit der Spotify Developer API verbunden.", it: "Ho sviluppato l’interfaccia di ascolto in TypeScript e l’ho collegata alla Spotify Developer API." },
+  },
+  homelab: {
+    alt: { en: "HomeLab project artwork", de: "Projektbild von HomeLab", it: "Immagine del progetto HomeLab" },
+    context: { en: "I put together a Linux server, set up Docker containers and configured Nginx to route traffic to the services I host.", de: "Ich habe einen Linux-Server eingerichtet, Docker-Container aufgesetzt und Nginx für die Weiterleitung an meine Dienste konfiguriert.", it: "Ho configurato un server Linux, predisposto i container Docker e impostato Nginx per instradare il traffico verso i servizi che ospito." },
+    media: [{ src: "homelab_project.png", width: 1536, height: 1024, alt: { en: "Additional HomeLab artwork", de: "Weiteres HomeLab-Projektbild", it: "Altra immagine del progetto HomeLab" } }],
+  },
+  yumigo: {
+    alt: { en: "Yumigo recipe app project artwork", de: "Projektbild der Rezept-App Yumigo", it: "Immagine dell’app di ricette Yumigo" },
+    context: { en: "I worked on the app during the apprenticeship foundation year, using React Native, Expo and Firebase to bring the recipe flow to a phone.", de: "Ich arbeitete im Basislehrjahr an der App und setzte den Rezeptablauf mit React Native, Expo und Firebase fürs Handy um.", it: "Ho lavorato all’app durante l’anno di base, usando React Native, Expo e Firebase per portare le ricette sul telefono." },
+    media: [{ src: "yumigo_app_project.jpg", width: 1179, height: 1145, alt: { en: "Original Yumigo project artwork", de: "Originales Projektbild von Yumigo", it: "Immagine originale del progetto Yumigo" } }],
+  },
+  work: {
+    alt: { en: "Selina’s Sunrise portfolio artwork", de: "Projektbild von Selinas Sunrise-Portfolio", it: "Immagine del portfolio Sunrise di Selina" },
+    context: { en: "I built the site with React, Tailwind and Vite to document the work and milestones from my apprenticeship.", de: "Ich habe die Website mit React, Tailwind und Vite gebaut, um Arbeiten und Meilensteine aus meiner Lehre zu dokumentieren.", it: "Ho creato il sito con React, Tailwind e Vite per documentare i lavori e le tappe del mio apprendistato." },
+  },
+  kaisho: {
+    alt: { en: "Kaisho DojoTime project artwork", de: "Projektbild von Kaisho DojoTime", it: "Immagine del progetto Kaisho DojoTime" },
+    context: { en: "I built the tool with React and Supabase to give the club one place to organise training and coordinate instructors.", de: "Ich habe das Tool mit React und Supabase gebaut, damit der Verein Trainings und Trainerzuteilungen an einem Ort koordinieren kann.", it: "Ho sviluppato lo strumento con React e Supabase per aiutare il club a coordinare allenamenti e istruttori in un unico posto." },
+    media: [
+      { src: "Kaisho-DojoTime.png", width: 1365, height: 592, alt: { en: "Kaisho DojoTime interface", de: "Oberfläche von Kaisho DojoTime", it: "Interfaccia di Kaisho DojoTime" } },
+    ],
+  },
+  rummy: {
+    alt: { en: "Rummy scoring site project artwork", de: "Projektbild der Rummy-Website", it: "Immagine del sito dei punteggi di Rummy" },
+    context: { en: "I used PHP and SQL to build a scorekeeper for my secondary school final project. My family still uses it for games.", de: "Als Abschlussarbeit an der Sekundarschule baute ich mit PHP und SQL eine Punkteverwaltung, die meine Familie bis heute beim Spielen nutzt.", it: "Come progetto finale della scuola secondaria ho realizzato un registro dei punteggi con PHP e SQL. La mia famiglia lo usa ancora quando gioca." },
+  },
+};

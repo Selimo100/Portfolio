@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import "@/styles/globals.css";
 
-export const metadata: Metadata = {
+export const SITE_METADATA: Metadata = {
   metadataBase: new URL("https://mogicato.ch"),
   title: "Selina Mogicato",
   description:
@@ -23,14 +23,16 @@ export const metadata: Metadata = {
  */
 const themeScript = `(function(){try{var t=localStorage.getItem("theme");if(!t){t=window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}})();`;
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function Document({ lang, children }: { lang: string; children: React.ReactNode }) {
   return (
-    <html suppressHydrationWarning>
+    <html lang={lang} suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        {/* Both App Router root layouts render this shared head. */}
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link
-          href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
           rel="stylesheet"
         />
         <link
@@ -38,10 +40,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           rel="stylesheet"
         />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-        {/* Without scripting nothing ever flips [data-reveal] on, so show it all. */}
-        <noscript>
-          <style>{`[data-reveal]{opacity:1;transform:none}`}</style>
-        </noscript>
       </head>
       <body>{children}</body>
     </html>

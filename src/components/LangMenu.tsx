@@ -18,8 +18,9 @@ const FLAG_BY_LANG: Record<Lang, FlagComponent> = {
  * Switches locale while staying on the current page: only the leading segment
  * of the path changes.
  */
-export default function LangMenu({ lang, path }: { lang: Lang; path: string }) {
+export default function LangMenu({ lang, path, label }: { lang: Lang; path: string; label: string }) {
   const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -28,7 +29,11 @@ export default function LangMenu({ lang, path }: { lang: Lang; path: string }) {
       if (!wrap.current?.contains(event.target as Node)) setOpen(false);
     }
     function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape" && wrap.current?.contains(event.target as Node)) {
+        event.preventDefault();
+        setOpen(false);
+        toggle.current?.focus();
+      }
     }
     document.addEventListener("mousedown", onDocument);
     document.addEventListener("keydown", onKey);
@@ -44,11 +49,13 @@ export default function LangMenu({ lang, path }: { lang: Lang; path: string }) {
   return (
     <div style={{ position: "relative" }} ref={wrap}>
       <button
+        type="button"
         className="langBtn"
+        ref={toggle}
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        aria-haspopup="true"
-        aria-label={`Language: ${current.name}`}
+        aria-controls="language-options"
+        aria-label={`${label} · ${current.name}`}
       >
         <span className="langFlag" aria-hidden="true">
           <CurrentFlag title={current.name} />
@@ -58,8 +65,7 @@ export default function LangMenu({ lang, path }: { lang: Lang; path: string }) {
           ▾
         </span>
       </button>
-      {open && (
-        <ul className="langMenu">
+      <ul className="langMenu" id="language-options" hidden={!open}>
           {LANG_OPTIONS.map((l) => {
             const Flag = FLAG_BY_LANG[l.key];
             return (
@@ -67,6 +73,8 @@ export default function LangMenu({ lang, path }: { lang: Lang; path: string }) {
                 <a
                   className="langItem"
                   href={`/${l.key}${path}`}
+                  lang={l.key}
+                  hrefLang={l.key}
                   aria-current={l.key === lang ? "true" : undefined}
                 >
                   <span className="langLabel">
@@ -81,7 +89,6 @@ export default function LangMenu({ lang, path }: { lang: Lang; path: string }) {
             );
           })}
         </ul>
-      )}
     </div>
   );
 }
