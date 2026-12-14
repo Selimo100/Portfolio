@@ -125,8 +125,9 @@ returning true proves nothing.
 
 ## Weekly schedule and music
 
-Add only entries you want published to `src/lib/public-calendar.ts`. Events
-created in the Week editor stay in that browser.
+The public Week page follows the recurring schedule in
+`src/lib/public-calendar.ts`. Update that file to change the published schedule.
+Training times use Swiss local time.
 
 The Offline page displays a labelled music selection while live data is
 unavailable. After confirming that your Spotify app tier permits the public

@@ -1372,15 +1372,6 @@ dialog::backdrop {
   background: #f5e5cf;
   color: #70420d;
 }
-.cal-other {
-  background: #e1ebe6;
-  color: #305b48;
-}
-.calendar-demo {
-  color: var(--sub);
-  font-size: 12px;
-  margin-inline-start: auto;
-}
 .calendar-days {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -1448,9 +1439,6 @@ dialog::backdrop {
   min-width: 0;
   text-align: left;
 }
-button.calendar-event:hover {
-  border-color: var(--event-accent);
-}
 .calendar-event strong {
   font-size: 12px;
   line-height: 1.28;
@@ -1469,9 +1457,6 @@ button.calendar-event:hover {
 .event-training {
   --event-accent: #bc812f;
 }
-.event-other {
-  --event-accent: #538d73;
-}
 .calendar-empty,
 .calendar-note {
   font-size: 12px;
@@ -1480,36 +1465,6 @@ button.calendar-event:hover {
 }
 .calendar-note {
   margin-top: 12px;
-}
-.calendar-form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-.calendar-form-row .field {
-  min-width: 0;
-}
-.calendar-form-row select {
-  padding: 11px 8px;
-  min-width: 0;
-  width: 100%;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  color: var(--ink);
-  background: var(--bg);
-  font-weight: 400;
-}
-.calendar-check {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  min-height: 44px;
-}
-.calendar-check input {
-  width: 18px;
-  height: 18px;
-  accent-color: #316890;
 }
 .week-teaser {
   display: flex;
@@ -1551,10 +1506,6 @@ button.calendar-event:hover {
     flex: 1;
     justify-content: space-between;
   }
-  .calendar-demo {
-    flex-basis: 100%;
-    margin-inline-start: 0;
-  }
   .calendar-days {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1581,9 +1532,6 @@ button.calendar-event:hover {
   }
 }
 @media (max-width: 390px) {
-  .calendar-form-row {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .top nav a {
     padding-inline: 5px;
     font-size: 11px;
@@ -3552,15 +3500,9 @@ body:has(.site-dialog[open]) :is(.momoLauncher, .momoPanel) {
 .formStatus + .actions {
   margin-top: 12px;
 }
-.calendar-dialog {
-  max-width: 660px;
-}
 .calendar-range .round {
   width: 44px;
   height: 44px;
-}
-.calendar-form-row input {
-  min-width: 0;
 }
 @media (max-width: 680px) {
   .top nav .nav-contact {
