@@ -1,7 +1,7 @@
 import type { Weekday } from "./calendar";
 
 type Activity =
-  | { kind: "work" | "school" }
+  | { kind: "work" | "school" | "bms" }
   | { kind: "coaching" | "training"; start: string; end: string };
 
 /** The published weekly schedule, with training times in Swiss local time. */
@@ -21,7 +21,7 @@ export const WEEKLY_SCHEDULE: Record<Weekday, readonly Activity[]> = {
     { kind: "coaching", start: "17:45", end: "19:30" },
     { kind: "training", start: "19:30", end: "21:00" },
   ],
-  friday: [{ kind: "school" }],
+  friday: [{ kind: "bms" }],
   saturday: [{ kind: "training", start: "09:00", end: "10:30" }],
   sunday: [],
 };

@@ -61,7 +61,7 @@ export default function WeekCalendar({ lang, initialToday, initialLabels }: {
                 </header>
                 <div className="calendar-events">
                   {events.length > 0 ? events.map((event) => {
-                    const category = event.kind === "coaching" ? "training" : event.kind;
+                    const category = "start" in event ? "training" : event.kind === "work" ? "work" : "school";
                     const time = "start" in event ? event.start : "";
                     return (
                       <div className={`calendar-event event-${category}`} key={`${event.kind}-${time}`}>
