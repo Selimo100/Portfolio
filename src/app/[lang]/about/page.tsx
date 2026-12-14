@@ -1,14 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import Portrait from "@/components/Portrait";
 import { notFound } from "next/navigation";
-import AboutMiniGame from "@/components/minigame/AboutMiniGame";
-import TopTracks from "@/components/TopTracks";
-import { EDITORIAL, MUSIC_COPY, TRANSLATIONS } from "@/lib/content";
+import SectionHeading from "@/components/SectionHeading";
+import { TRANSLATIONS } from "@/lib/content";
+import { ENGAGEMENT_COPY, PORTFOLIO_COPY } from "@/lib/portfolio-copy";
 import { LANGS, href, isLang } from "@/lib/i18n";
-
-const skillProjects = ["momento", "gradia", "homelab"];
-const skillNames = ["Momento", "Gradia", "HomeLab"];
 
 export function generateStaticParams() {
   return LANGS.map((lang) => ({ lang }));
@@ -24,90 +20,48 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const t = TRANSLATIONS[lang];
-  const copy = EDITORIAL[lang];
+  const copy = PORTFOLIO_COPY[lang];
+  const story = ENGAGEMENT_COPY[lang];
 
   return (
-    <main className="page shell editorialPage aboutPage">
-      <div className="editorialGrid aboutOpening">
-        <header className="tile tilePad pageIntro aboutIntro">
-          <h1 className="pageTitle">{t.about.title}</h1>
-          <p className="lede">{t.about.p1}</p>
-          <p>{t.about.p2}</p>
-          <Link className="textAction" href={href(lang, "contact")}>{t.about.cv}</Link>
-        </header>
-        <div className="tile aboutPortrait">
-          <Portrait sizes="(max-width: 620px) 100vw, 40vw" />
-        </div>
-        <section className="tile tilePad aboutTimeline" aria-labelledby="about-timeline">
-          <h2 id="about-timeline">{t.about.pathTitle}</h2>
-          <ol className="timeline">
-            {t.timeline.map((entry) => (
-              <li className="timelineRow" key={entry.what}>
-                <span className="timelineWhen">{entry.when}</span>
-                <div>
-                  <h3 className="timelineWhat">{entry.what}</h3>
-                  <p className="timelineWhere">{entry.where}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
-        <div className="tile aboutFacts">
-          <div className="workingPhoto">
-            <Image src="/assets/images/selina-working.png" alt={copy.atWork} fill sizes="(max-width: 620px) 100vw, 33vw" />
+    <main className="shell">
+      <header className="heading"><h1>{t.nav.about}</h1></header>
+      <div className="personal">
+        <article className="panel dark">
+          <span className="mono">Sunrise · Zürich</span>
+          <h2>{copy.aboutLead}</h2>
+          <p>{t.about.p1}</p><p>{t.about.p2}</p>
+          <div className="actions">
+            <Link className="pill white" href={href(lang, "stack")}>{t.nav.stack} <span aria-hidden="true">→</span></Link>
+            <Link className="pill lightline" href={`${href(lang, "offline")}#karate`}>{copy.toKarate} <span aria-hidden="true">→</span></Link>
           </div>
-          <dl className="tilePad">
-            {t.facts.map((fact) => (
-              <div key={fact.k}>
-                <dt className="metaKey">{fact.k}</dt>
-                <dd>{fact.v}</dd>
-              </div>
-            ))}
-          </dl>
+        </article>
+        <div className="working-photo">
+          <Image src="/assets/images/selina-working.png" alt={copy.working} fill sizes="(max-width: 680px) 100vw, 45vw" />
         </div>
       </div>
-
-      <section id="teaching" aria-labelledby="teaching-heading">
-        <div className="sectionHeading"><h2 id="teaching-heading">{copy.teachingTitle}</h2></div>
-        <div className="editorialGrid storyGrid">
-          {copy.outreach.map((story, index) => (
-            <article className="tile tilePad storyTile" key={story.title}>
-              <h3>{story.title}</h3>
-              <p>{story.text}</p>
-              {index === 2 && <Link className="textAction" href={href(lang, "karate")}>{t.nav.karate}</Link>}
-            </article>
-          ))}
+      <section className="section" id="engagement" tabIndex={-1} aria-labelledby="engagement-title">
+        <SectionHeading id="engagement-title" title={copy.engage} />
+        <article className="engagement-feature">
+          <div className="engagement-copy">
+            <h3>{story.title}</h3><p>{story.lead}</p><p className="reflection">{story.reflection}</p>
+          </div>
+          <div className="engagement-logo">
+            <Image src="/assets/images/Infomorgen_Logo.png" alt="Infomorgen" width={1058} height={585} />
+          </div>
+        </article>
+        <div className="engagement-events">
+          {story.events.map(([title, body]) => <article className="panel" key={title}><h3>{title}</h3><p>{body}</p></article>)}
         </div>
       </section>
-
-      <section aria-labelledby="skills-heading">
-        <div className="sectionHeading">
-          <h2 id="skills-heading">{copy.skillsTitle}</h2>
-          <Link className="textAction" href={href(lang, "stack")}>{copy.allTools}</Link>
-        </div>
-        <div className="editorialGrid storyGrid">
-          {copy.skills.map((skill, index) => (
-            <article className="tile tilePad storyTile skillTile" key={skill.title}>
-              <h3>{skill.title}</h3>
-              <p>{skill.text}</p>
-              <Link className="textAction" href={`${href(lang, "work")}#${skillProjects[index]}`}>
-                {skillNames[index]}
-              </Link>
-            </article>
+      <section className="section" aria-labelledby="timeline-title">
+        <SectionHeading id="timeline-title" title={t.about.pathTitle} />
+        <ol className="timeline">
+          {t.timeline.map(({ when, what, where }) => (
+            <li key={what}><span className="mono">{when}</span><div><h3>{what}</h3><p>{where}</p></div></li>
           ))}
-        </div>
+        </ol>
       </section>
-
-      <div className="editorialGrid aboutExtras">
-        <div id="mini-game" className="tile tilePad aboutGame">
-          <AboutMiniGame lang={lang} />
-        </div>
-        <section className="tile tilePad musicTile" aria-labelledby="music-heading">
-          <h2 id="music-heading">Spotify</h2>
-          <p>{MUSIC_COPY[lang].intro}</p>
-          <TopTracks lang={lang} />
-        </section>
-      </div>
     </main>
   );
 }

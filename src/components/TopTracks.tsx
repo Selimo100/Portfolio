@@ -1,212 +1,125 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState } from "react";
-import { FALLBACK_ARTISTS, FALLBACK_TRACKS, MUSIC_COPY, type Artist, type Track } from "@/lib/content";
+import { FALLBACK_ARTISTS, FALLBACK_TRACKS, type Artist, type Track } from "@/lib/content";
 import type { Lang } from "@/lib/i18n";
+import { OFFLINE_COPY } from "@/lib/music";
 
 const SPOTIFY_ICON =
   "M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0m3.668 11.531a.5.5 0 0 1-.688.165c-1.885-1.151-4.258-1.412-7.053-.777a.5.5 0 0 1-.221-.976c3.058-.695 5.686-.397 7.795.891a.5.5 0 0 1 .167.697m.982-2.186a.624.624 0 0 1-.858.206c-2.158-1.327-5.447-1.712-7.999-.936a.625.625 0 0 1-.363-1.196c2.913-.884 6.534-.456 9.017 1.07a.625.625 0 0 1 .203.856m.084-2.278C10.147 5.53 5.88 5.387 3.41 6.137a.75.75 0 0 1-.435-1.436c2.837-.86 7.554-.694 10.544 1.015a.75.75 0 1 1-.785 1.305";
-const LOCALES: Record<Lang, string> = {
-  en: "en-US",
-  de: "de-CH",
-  it: "it-CH",
-};
+const LOCALES = { de: "de-CH", en: "en-GB", it: "it-CH" };
+const VIEWS = ["tracks", "artists"] as const;
+const RANGES = ["short_term", "medium_term"] as const;
+type View = (typeof VIEWS)[number];
+type Range = (typeof RANGES)[number];
+type CacheKey = `${View}:${Range}`;
+type Meta = { fetched_at: number | null; stale?: boolean };
+type Item = { title: string; subtitle?: string; url?: string; image?: string };
+type Result = { items: Item[]; meta: Meta | null };
 
-type CacheMeta = {
-  fetched_at?: number | null;
-  next_refresh_at?: number | null;
-};
+const unavailable: Result = { items: [], meta: null };
 
-function formatRefreshCountdown(ms: number) {
-  if (ms <= 0) return "0m";
-
-  const totalMinutes = Math.floor(ms / 60000);
-  const hours = Math.floor(totalMinutes / 60);
-  const minutes = totalMinutes % 60;
-
-  if (hours <= 0) return `${minutes}m`;
-  if (minutes === 0) return `${hours}h`;
-  return `${hours}h ${minutes}m`;
+function musicItem(entry: Track | Artist): Item {
+  if ("title" in entry) {
+    return { title: entry.title, subtitle: entry.artist, url: entry.url, image: entry.cover };
+  }
+  return { title: entry.name, url: entry.url, image: entry.image };
 }
 
-/**
- * Top tracks come from spotify-top.php, which caches Spotify's answer on disk.
- * The static build ships a snapshot as the fallback, so the card is never empty
- * if the endpoint is unreachable or Spotify is not configured yet.
- */
+function safeSpotifyLink(url: string | undefined, suffix: string): string | undefined {
+  if (!url) return undefined;
+  try {
+    const result = new URL(url);
+    if (result.protocol === "https:" && (result.hostname === suffix || result.hostname.endsWith(`.${suffix}`))) {
+      return result.href;
+    }
+  } catch {
+    return undefined;
+  }
+}
+
 export default function TopTracks({ lang }: { lang: Lang }) {
-  const [tracks, setTracks] = useState<Track[]>(FALLBACK_TRACKS);
-  const [artists, setArtists] = useState<Artist[]>(FALLBACK_ARTISTS);
-  const [tracksMeta, setTracksMeta] = useState<CacheMeta | null>(null);
-  const [countdownNow, setCountdownNow] = useState(() => Date.now());
-  const music = MUSIC_COPY[lang];
-  const locale = LOCALES[lang];
+  const [view, setView] = useState<View>("tracks");
+  const [range, setRange] = useState<Range>("short_term");
+  const [cache, setCache] = useState<Partial<Record<CacheKey, Result>>>({});
+  const copy = OFFLINE_COPY[lang];
+  const key = `${view}:${range}` as const;
+  const result = cache[key];
 
   useEffect(() => {
-    let cancelled = false;
+    if (result) return;
+    const controller = new AbortController();
+    async function load() {
+      try {
+        const response = await fetch(`/spotify-top.php?type=${view}&range=${range}`, { signal: controller.signal });
+        if (!response.ok) throw new Error("Spotify feed unavailable");
+        const data = await response.json();
+        if (controller.signal.aborted) return;
+        const list = Array.isArray(data[view]) ? (data[view] as (Track | Artist)[]) : [];
+        const meta = data[`${view}_meta`] as Meta | undefined;
+        setCache((previous) => ({
+          ...previous,
+          [key]: { items: list.map(musicItem).filter((item) => item.title).slice(0, 5), meta: meta ?? null },
+        }));
+      } catch {
+        if (!controller.signal.aborted) setCache((previous) => ({ ...previous, [key]: unavailable }));
+      }
+    }
+    void load();
+    return () => controller.abort();
+  }, [key, range, result, view]);
 
-    fetch("/spotify-top.php")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (cancelled) return;
-        if (data?.tracks?.length) {
-          setTracks(
-            data.tracks.map((t: Record<string, string>, i: number) => ({
-              n: String(i + 1),
-              title: t.title,
-              artist: t.artist,
-              url: t.url,
-              cover: t.cover,
-            })),
-          );
-        }
-        if (data?.artists?.length) {
-          setArtists(
-            data.artists.map((artist: Record<string, string>, i: number) => ({
-              n: String(i + 1),
-              name: artist.name,
-              url: artist.url,
-              image: artist.image,
-            })),
-          );
-        }
-        if (data?.tracks_meta) {
-          setTracksMeta(data.tracks_meta);
-        }
-      })
-      .catch(() => {
-        /* Keep the snapshot that shipped with the build. */
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  useEffect(() => {
-    const id = window.setInterval(() => {
-      setCountdownNow(Date.now());
-    }, 30000);
-
-    return () => window.clearInterval(id);
-  }, []);
-
-  const updatedAt = tracksMeta?.fetched_at ? new Date(tracksMeta.fetched_at * 1000) : null;
-  const nextRefreshAt = tracksMeta?.next_refresh_at ? new Date(tracksMeta.next_refresh_at * 1000) : null;
-  const updatedLabel = updatedAt
-    ? new Intl.DateTimeFormat(locale, {
-        dateStyle: "medium",
-        timeStyle: "short",
-      }).format(updatedAt)
-    : music.unavailableLabel;
-  const nextRefreshLabel = nextRefreshAt
-    ? new Intl.DateTimeFormat(locale, {
-        dateStyle: "medium",
-        timeStyle: "short",
-      }).format(nextRefreshAt)
-    : music.unavailableLabel;
-  const refreshCountdown = nextRefreshAt
-    ? formatRefreshCountdown(nextRefreshAt.getTime() - countdownNow)
-    : music.unavailableLabel;
+  const snapshot = typeof result?.meta?.fetched_at === "number" && result.meta.fetched_at > 0;
+  const useSelection = Boolean(result && !snapshot);
+  const items = useSelection ? (view === "tracks" ? FALLBACK_TRACKS : FALLBACK_ARTISTS).map(musicItem) : result?.items ?? [];
+  const timestamp = snapshot ? new Date(result!.meta!.fetched_at! * 1000) : null;
+  const time = timestamp ? new Intl.DateTimeFormat(LOCALES[lang], {
+    dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Zurich",
+  }).format(timestamp) : null;
 
   return (
-    <div className="musicCard">
-      <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
-        <span className="musicPulse" aria-hidden="true" />
-        <span className="eyebrow" style={{ fontSize: 10.5 }}>
-          {music.label}
-        </span>
+    <article className="panel" aria-labelledby="spotify-heading">
+      <a className="music-attribution" href="https://open.spotify.com/" target="_blank" rel="noreferrer">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={SPOTIFY_ICON} /></svg> Spotify
+      </a>
+      <h3 id="spotify-heading">On repeat</h3>
+      <div className="music-controls">
+        <div className="actions" role="group" aria-label={copy.view}>
+          {VIEWS.map((item) => <button key={item} type="button" className="pill secondary" aria-pressed={view === item}
+            onClick={() => setView(item)}>{copy[item]}</button>)}
+        </div>
+        <div className="actions" role="group" aria-label={copy.range}>
+          {RANGES.map((item) => <button key={item} type="button" className="pill secondary" aria-pressed={range === item}
+            onClick={() => setRange(item)}>{item === "short_term" ? copy.short : copy.medium}</button>)}
+        </div>
       </div>
-      <div style={{ marginTop: 7, fontSize: 12.5, color: "var(--mu)" }}>{music.sub}</div>
-      <div className="musicMeta">
-        <span>{music.updatedLabel}: {updatedLabel}</span>
-        <span>{music.nextRefreshLabel}: {nextRefreshLabel}</span>
-        <span>{music.refreshInLabel}: {refreshCountdown}</span>
+      <div role="status" className="music-meta">
+        {!result ? copy.loading : timestamp && time ? (
+          <>{result.meta?.stale ? copy.stale : copy.updated} <time dateTime={timestamp.toISOString()}>{time}</time>
+            {!items.length && <div>{copy.empty}</div>}</>
+        ) : <>{copy.unavailable} <strong>{copy.selected}</strong></>}
       </div>
-      <div className="musicColumns">
-        <section>
-          <div className="musicSectionLabel">{music.tracksLabel}</div>
-          <ol style={{ margin: "12px 0 0", padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 2 }}>
-            {tracks.map((track) => {
-              const body = (
-                <>
-                  <span className="trackNum">{track.n}</span>
-                  {track.cover ? (
-                    <img className="trackCover" src={track.cover} alt="" loading="lazy" />
-                  ) : (
-                    <span className="trackCover hatch" aria-hidden="true" />
-                  )}
-                  <span style={{ minWidth: 0 }}>
-                    <span className="trackTitle" style={{ display: "block" }}>
-                      {track.title}
-                    </span>
-                    <span className="trackArtistRow">
-                      <span className="trackArtist">{track.artist}</span>
-                      {track.url ? (
-                        <svg className="trackSpotify" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                          <path d={SPOTIFY_ICON} />
-                        </svg>
-                      ) : null}
-                    </span>
-                  </span>
-                </>
-              );
-
-              return (
-                <li key={track.n}>
-                  {track.url ? (
-                    <a className="trackRow" href={track.url} target="_blank" rel="noreferrer">
-                      {body}
-                    </a>
-                  ) : (
-                    <div className="trackRow">{body}</div>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-        </section>
-
-        <section>
-          <div className="musicSectionLabel">{music.artistsLabel}</div>
-          <ol style={{ margin: "12px 0 0", padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 2 }}>
-            {artists.map((artist) => {
-              const body = (
-                <>
-                  <span className="trackNum">{artist.n}</span>
-                  {artist.image ? (
-                    <img className="trackCover" src={artist.image} alt="" loading="lazy" />
-                  ) : (
-                    <span className="trackCover hatch" aria-hidden="true" />
-                  )}
-                  <span className="artistNameRow">
-                    <span className="trackTitle" style={{ display: "block" }}>
-                      {artist.name}
-                    </span>
-                    {artist.url ? (
-                      <svg className="trackSpotify" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                        <path d={SPOTIFY_ICON} />
-                      </svg>
-                    ) : null}
-                  </span>
-                </>
-              );
-
-              return (
-                <li key={artist.n}>
-                  {artist.url ? (
-                    <a className="trackRow" href={artist.url} target="_blank" rel="noreferrer">
-                      {body}
-                    </a>
-                  ) : (
-                    <div className="trackRow">{body}</div>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-        </section>
-      </div>
-    </div>
+      {items.length > 0 && <ol className="music-list">
+        {items.map((item, index) => {
+          const url = safeSpotifyLink(item.url, "open.spotify.com");
+          const image = safeSpotifyLink(item.image, "scdn.co") ?? safeSpotifyLink(item.image, "spotifycdn.com");
+          const contents = <>
+            <span className="trackNum" aria-hidden="true">{index + 1}</span>
+            <span className="trackCover music-placeholder" aria-hidden="true">
+              {image && <Image src={image} alt="" fill sizes="52px" unoptimized
+                onError={(event) => { event.currentTarget.hidden = true; }} />}
+            </span>
+            <span className="music-item-copy">
+              <span className="trackTitle">{item.title}</span>
+              {item.subtitle && <span className="trackArtist">{item.subtitle}</span>}
+            </span>
+          </>;
+          return <li key={`${index}-${item.title}`}>
+            {url ? <a className="trackRow" href={url} target="_blank" rel="noreferrer">{contents}</a> : <div className="trackRow">{contents}</div>}
+          </li>;
+        })}
+      </ol>}
+    </article>
   );
 }

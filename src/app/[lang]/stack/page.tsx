@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { STACK, TRANSLATIONS } from "@/lib/content";
-import { LANGS, isLang, type Lang } from "@/lib/i18n";
+import { LANGS, isLang } from "@/lib/i18n";
 
 export function generateStaticParams() {
   return LANGS.map((lang) => ({ lang }));
@@ -15,29 +15,17 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 export default async function StackPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   if (!isLang(lang)) notFound();
-  const t = TRANSLATIONS[lang as Lang];
+  const { stack } = TRANSLATIONS[lang];
 
   return (
-    <main className="page shell editorialPage innerPage">
-      <header className="tile tilePad pageIntro">
-        <h1 className="pageTitle">{t.stack.title}</h1>
-        <p className="lede">{t.stack.sub}</p>
-      </header>
-      <div className="stackGrid">
-        {STACK.map((g) => (
-          <section className="tile stackGroup" key={g.group}>
-            <div className="stackHead">
-              <h2>{g.group}</h2>
-            </div>
-            <div className="chips">
-              {g.items.map((i) => (
-                <span className="chip" key={i.name}>
-                  {i.icon && <i className={`chipIcon ${i.icon}`} aria-hidden="true" />}
-                  {i.name}
-                </span>
-              ))}
-            </div>
-          </section>
+    <main className="shell">
+      <header className="heading"><h1>{stack.title}</h1><p>{stack.sub}</p></header>
+      <div className="stack-grid">
+        {STACK.map((group) => (
+          <article className="panel" key={group.group}>
+            <h2>{group.group}</h2>
+            <ul className="chips">{group.items.map(({ name }) => <li key={name}>{name}</li>)}</ul>
+          </article>
         ))}
       </div>
     </main>

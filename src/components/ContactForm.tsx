@@ -59,7 +59,7 @@ export default function ContactForm({ t, lang }: { t: Translation["contact"]; la
   }
 
   return (
-    <form className="tile tilePad form" onSubmit={onSubmit} noValidate onInput={() => {
+    <form className="contact-form" onSubmit={onSubmit} noValidate onInput={() => {
       setInvalid("");
       if (status?.tone === "error") setStatus(null);
     }}>
@@ -83,7 +83,7 @@ export default function ContactForm({ t, lang }: { t: Translation["contact"]; la
           placeholder={t.messagePh}
         />
       </label>
-      <button className="btn btnPrimary" style={{ marginTop: 4, padding: 14 }} disabled={busy}>
+      <button className="pill" disabled={busy}>
         {t.send}
       </button>
       {status && (
@@ -91,7 +91,7 @@ export default function ContactForm({ t, lang }: { t: Translation["contact"]; la
           {status.text}
         </p>
       )}
-      <span className="formNote">{t.note}</span>
+      <p className="field-note">{t.note}</p>
     </form>
   );
 }

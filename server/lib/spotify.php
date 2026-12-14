@@ -2,26 +2,16 @@
 
 declare(strict_types=1);
 
-/**
- * Minimal Spotify Web API client for the "top tracks" widget in the About
- * section. Uses the Authorization Code flow: spotify-auth.php obtains a refresh
- * token once, this file trades it for short-lived access tokens as needed.
- *
- * The result is cached on disk so a page view never waits on Spotify.
- */
+/** Owner-only Spotify authorization and a bounded cache of public top items. */
 
-const SPOTIFY_TRACKS_CACHE_FILE = __DIR__ . '/../storage/spotify-top-tracks.json';
-const SPOTIFY_ARTISTS_CACHE_FILE = __DIR__ . '/../storage/spotify-top-artists.json';
+const SPOTIFY_TOP_CACHE = __DIR__ . '/../storage/spotify-top-v3.json';
 const SPOTIFY_CACHE_TTL = 6 * 3600;
+const SPOTIFY_STALE_LIMIT = 7 * 24 * 3600;
+const SPOTIFY_RANGES = ['short_term', 'medium_term'];
+const SPOTIFY_TYPES = ['tracks', 'artists'];
+const SPOTIFY_LIMIT = 5;
 
-// Bumped whenever the shape of a cached track changes, so old caches are dropped.
-const SPOTIFY_CACHE_VERSION = 2;
-
-/**
- * Merges environment variables with the optional config/spotify.php file.
- *
- * @return array{client_id:string,client_secret:string,redirect_uri:string,refresh_token:string}
- */
+/** @return array{client_id:string,client_secret:string,redirect_uri:string,refresh_token:string,publish_top_items:bool} */
 function spotify_config(): array
 {
     static $config = null;
@@ -31,285 +21,244 @@ function spotify_config(): array
 
     $file = __DIR__ . '/../config/spotify.php';
     $fromFile = is_readable($file) ? require $file : [];
-
+    $publish = getenv('SPOTIFY_PUBLISH_TOP_ITEMS');
     $config = [
         'client_id' => (string) (getenv('SPOTIFY_CLIENT_ID') ?: ($fromFile['client_id'] ?? '')),
         'client_secret' => (string) (getenv('SPOTIFY_CLIENT_SECRET') ?: ($fromFile['client_secret'] ?? '')),
         'redirect_uri' => (string) (getenv('SPOTIFY_REDIRECT_URI') ?: ($fromFile['redirect_uri'] ?? '')),
         'refresh_token' => (string) (getenv('SPOTIFY_REFRESH_TOKEN') ?: ($fromFile['refresh_token'] ?? '')),
+        'publish_top_items' => $publish === false ? ($fromFile['publish_top_items'] ?? false) === true : $publish === '1',
     ];
 
     return $config;
 }
 
-/**
- * Performs a POST against the Spotify token endpoint.
- *
- * @param array<string,string> $fields
- * @return array<string,mixed>|null
- */
-function spotify_token_request(array $fields): ?array
+function spotify_retry_delay(string $value, int $now): int
 {
-    $config = spotify_config();
-    if ($config['client_id'] === '' || $config['client_secret'] === '') {
-        return null;
+    if (ctype_digit($value)) {
+        return max(1, (int) $value);
+    }
+    $date = $value === '' ? false : strtotime($value);
+    return $date === false ? 300 : max(1, $date - $now);
+}
+
+/** @return array{status:int,data:?array,retry_after:int} */
+function spotify_request(string $url, array $options): array
+{
+    if (!function_exists('curl_init')) {
+        return ['status' => 0, 'data' => null, 'retry_after' => 0];
     }
 
-    $ch = curl_init('https://accounts.spotify.com/api/token');
-    curl_setopt_array($ch, [
+    $retryAfter = '';
+    $ch = curl_init($url);
+    curl_setopt_array($ch, $options + [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 3,
+        CURLOPT_TIMEOUT => 6,
+        CURLOPT_HEADERFUNCTION => static function ($handle, string $line) use (&$retryAfter): int {
+            if (stripos($line, 'Retry-After:') === 0) {
+                $retryAfter = trim(substr($line, 12));
+            }
+            return strlen($line);
+        },
+    ]);
+
+    $body = curl_exec($ch);
+    $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    unset($ch);
+    $decoded = is_string($body) ? json_decode($body, true) : null;
+
+    return [
+        'status' => $status,
+        'data' => is_array($decoded) ? $decoded : null,
+        'retry_after' => $status === 429 ? spotify_retry_delay($retryAfter, time()) : 0,
+    ];
+}
+
+function spotify_token_response(array $fields, array $config): array
+{
+    return spotify_request('https://accounts.spotify.com/api/token', [
         CURLOPT_POST => true,
         CURLOPT_POSTFIELDS => http_build_query($fields),
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT => 10,
         CURLOPT_HTTPHEADER => [
             'Content-Type: application/x-www-form-urlencoded',
             'Authorization: Basic ' . base64_encode($config['client_id'] . ':' . $config['client_secret']),
         ],
     ]);
-
-    $body = curl_exec($ch);
-    $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
-
-    if ($body === false || $status < 200 || $status >= 300) {
-        return null;
-    }
-
-    $decoded = json_decode((string) $body, true);
-
-    return is_array($decoded) ? $decoded : null;
 }
 
-/**
- * Exchanges the stored refresh token for a fresh access token.
- */
-function spotify_access_token(): ?string
+/** Used by the existing owner authorization flow. */
+function spotify_token_request(array $fields): ?array
 {
     $config = spotify_config();
-    if ($config['refresh_token'] === '') {
+    if ($config['client_id'] === '' || $config['client_secret'] === '' || !function_exists('curl_init')) {
         return null;
     }
+    $response = spotify_token_response($fields, $config);
+    return $response['status'] === 200 ? $response['data'] : null;
+}
 
-    $response = spotify_token_request([
+/** @return array{status:int,data:?array,retry_after:int} */
+function spotify_fetch_top(string $type, string $range, array $config): array
+{
+    // Reuse the owner token for callers that request both views in one response.
+    static $tokenResponse = null;
+    $tokenResponse ??= spotify_token_response([
         'grant_type' => 'refresh_token',
         'refresh_token' => $config['refresh_token'],
-    ]);
-
-    $token = $response['access_token'] ?? null;
-
-    return is_string($token) && $token !== '' ? $token : null;
-}
-
-/**
- * Fetches the user's top tracks.
- *
- * @param string $timeRange short_term (~4 weeks), medium_term (~6 months) or long_term.
- * @return list<array{name:string,artists:string,url:string,cover:string,album:string}>|null Null on any failure.
- */
-function spotify_fetch_top_tracks(int $limit, string $timeRange): ?array
-{
-    $token = spotify_access_token();
-    if ($token === null) {
-        return null;
+    ], $config);
+    $token = $tokenResponse['data']['access_token'] ?? null;
+    if ($tokenResponse['status'] !== 200 || !is_string($token) || $token === '') {
+        return $tokenResponse;
     }
 
-    $query = http_build_query(['limit' => $limit, 'time_range' => $timeRange]);
-    $ch = curl_init('https://api.spotify.com/v1/me/top/tracks?' . $query);
-    curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT => 10,
+    $query = http_build_query(['limit' => SPOTIFY_LIMIT, 'time_range' => $range]);
+    return spotify_request("https://api.spotify.com/v1/me/top/{$type}?{$query}", [
         CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $token],
     ]);
+}
 
-    $body = curl_exec($ch);
-    $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
-
-    if ($body === false || $status !== 200) {
-        return null;
+function spotify_normalise_items(string $type, array $items): array
+{
+    $result = [];
+    foreach (array_slice($items, 0, SPOTIFY_LIMIT) as $item) {
+        if (!is_array($item) || !is_string($item['name'] ?? null)) {
+            continue;
+        }
+        $track = $type === 'tracks';
+        $images = $track ? ($item['album']['images'] ?? []) : ($item['images'] ?? []);
+        $image = (string) ($images[1]['url'] ?? $images[0]['url'] ?? '');
+        $entry = ['name' => $item['name'], 'url' => (string) ($item['external_urls']['spotify'] ?? '')];
+        if ($track) {
+            $artists = array_map(
+                static fn($artist): string => (string) ($artist['name'] ?? ''),
+                is_array($item['artists'] ?? null) ? $item['artists'] : []
+            );
+            $entry += [
+                'artists' => implode(', ', array_filter($artists)),
+                'cover' => $image,
+                'album' => (string) ($item['album']['name'] ?? ''),
+            ];
+        } else {
+            $entry['image'] = $image;
+        }
+        $result[] = $entry;
     }
 
-    $decoded = json_decode((string) $body, true);
-    if (!is_array($decoded) || !isset($decoded['items']) || !is_array($decoded['items'])) {
-        return null;
+    return $result;
+}
+
+/** The cache has at most four slots (two ranges by two types). */
+function spotify_read_top_cache(): array
+{
+    $raw = is_readable(SPOTIFY_TOP_CACHE) ? @file_get_contents(SPOTIFY_TOP_CACHE, false, null, 0, 65536) : false;
+    $state = is_string($raw) ? json_decode($raw, true) : null;
+    $slots = [];
+    foreach (SPOTIFY_TYPES as $type) {
+        foreach (SPOTIFY_RANGES as $range) {
+            $key = "$type:$range";
+            $slot = $state['slots'][$key] ?? null;
+            if (is_array($slot) && is_int($slot['fetched_at'] ?? null)
+                && $slot['fetched_at'] > time() - SPOTIFY_STALE_LIMIT
+                && $slot['fetched_at'] <= time() && is_array($slot['items'] ?? null)) {
+                $slots[$key] = [
+                    'fetched_at' => $slot['fetched_at'],
+                    'items' => array_slice(array_values(array_filter($slot['items'], 'is_array')), 0, SPOTIFY_LIMIT),
+                ];
+            }
+        }
     }
 
-    $tracks = [];
-    foreach ($decoded['items'] as $item) {
-        $artists = array_map(
-            static fn(array $artist): string => (string) ($artist['name'] ?? ''),
-            is_array($item['artists'] ?? null) ? $item['artists'] : []
-        );
+    return ['retry_at' => max(0, (int) ($state['retry_at'] ?? 0)), 'slots' => $slots];
+}
 
-        // Spotify returns album covers largest first; the ~300px middle size is
-        // plenty for the thumbnails shown here.
-        $images = is_array($item['album']['images'] ?? null) ? $item['album']['images'] : [];
-        $cover = $images[1]['url'] ?? ($images[0]['url'] ?? '');
+function spotify_write_top_cache(array $state): void
+{
+    $data = json_encode($state, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    $temp = $data === false ? false : @tempnam(dirname(SPOTIFY_TOP_CACHE), '.spotify-');
+    if ($temp === false) {
+        return;
+    }
+    if (@file_put_contents($temp, $data) !== strlen($data) || !@rename($temp, SPOTIFY_TOP_CACHE)) {
+        @unlink($temp);
+    }
+}
 
-        $tracks[] = [
-            'name' => (string) ($item['name'] ?? ''),
-            'artists' => implode(', ', array_filter($artists)),
-            'url' => (string) ($item['external_urls']['spotify'] ?? ''),
-            'cover' => (string) $cover,
-            'album' => (string) ($item['album']['name'] ?? ''),
+/** @return array{items:array,meta:array{fetched_at:?int,next_refresh_at:?int,stale:bool}} */
+function spotify_cached_top(string $type, string $range): array
+{
+    $result = static function (?array $slot): array {
+        $fetched = $slot['fetched_at'] ?? null;
+        return [
+            'items' => $slot['items'] ?? [],
+            'meta' => [
+                'fetched_at' => $fetched,
+                'next_refresh_at' => $fetched === null ? null : $fetched + SPOTIFY_CACHE_TTL,
+                'stale' => $fetched !== null && $fetched + SPOTIFY_CACHE_TTL <= time(),
+            ],
         ];
+    };
+    if (!in_array($type, SPOTIFY_TYPES, true) || !in_array($range, SPOTIFY_RANGES, true)) {
+        return $result(null);
+    }
+    $config = spotify_config();
+    if (!$config['publish_top_items']) {
+        return $result(null);
     }
 
-    return $tracks;
+    $key = "$type:$range";
+    $state = spotify_read_top_cache();
+    $slot = $state['slots'][$key] ?? null;
+    $ready = static fn(array $state, ?array $slot): bool =>
+        $state['retry_at'] > time() || ($slot !== null && $slot['fetched_at'] + SPOTIFY_CACHE_TTL > time());
+
+    if ($ready($state, $slot) || $config['client_id'] === '' || $config['client_secret'] === ''
+        || $config['refresh_token'] === '' || !function_exists('curl_init')) {
+        return $result($slot);
+    }
+
+    // A separate lock file guards both in-flight refresh and writes. Readers
+    // can serve the old complete file while another request refreshes.
+    $lock = @fopen(SPOTIFY_TOP_CACHE . '.lock', 'c');
+    if ($lock === false) {
+        return $result($slot);
+    }
+    try {
+        if (!flock($lock, LOCK_EX | LOCK_NB)) {
+            return $result($slot);
+        }
+        $state = spotify_read_top_cache();
+        $slot = $state['slots'][$key] ?? null;
+        if ($ready($state, $slot)) {
+            return $result($slot);
+        }
+
+        $response = spotify_fetch_top($type, $range, $config);
+        if ($response['status'] === 200 && is_array($response['data']['items'] ?? null)) {
+            $slot = [
+                'items' => spotify_normalise_items($type, $response['data']['items']),
+                'fetched_at' => time(),
+            ];
+            $state['slots'][$key] = $slot;
+        } else {
+            $status = $response['status'];
+            if (in_array($status, [400, 401, 403], true)) {
+                // A rejected owner authorization must not keep publishing old data.
+                $state['slots'] = [];
+                $slot = null;
+            }
+            $delay = $status === 429 ? $response['retry_after'] : 900;
+            $state['retry_at'] = time() + min($delay, PHP_INT_MAX - time());
+        }
+        spotify_write_top_cache($state);
+        return $result($slot);
+    } finally {
+        fclose($lock);
+    }
 }
 
-/**
- * Fetches the user's top artists.
- *
- * @param string $timeRange short_term (~4 weeks), medium_term (~6 months) or long_term.
- * @return list<array{name:string,url:string,image:string}>|null Null on any failure.
- */
-function spotify_fetch_top_artists(int $limit, string $timeRange): ?array
+/** Preserve the existing Momo profile context caller. */
+function spotify_top_tracks(int $limit = SPOTIFY_LIMIT, string $timeRange = 'short_term'): array
 {
-    $token = spotify_access_token();
-    if ($token === null) {
-        return null;
-    }
-
-    $query = http_build_query(['limit' => $limit, 'time_range' => $timeRange]);
-    $ch = curl_init('https://api.spotify.com/v1/me/top/artists?' . $query);
-    curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT => 10,
-        CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $token],
-    ]);
-
-    $body = curl_exec($ch);
-    $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
-
-    if ($body === false || $status !== 200) {
-        return null;
-    }
-
-    $decoded = json_decode((string) $body, true);
-    if (!is_array($decoded) || !isset($decoded['items']) || !is_array($decoded['items'])) {
-        return null;
-    }
-
-    $artists = [];
-    foreach ($decoded['items'] as $item) {
-        $images = is_array($item['images'] ?? null) ? $item['images'] : [];
-        $image = $images[1]['url'] ?? ($images[0]['url'] ?? '');
-
-        $artists[] = [
-            'name' => (string) ($item['name'] ?? ''),
-            'url' => (string) ($item['external_urls']['spotify'] ?? ''),
-            'image' => (string) $image,
-        ];
-    }
-
-    return $artists;
-}
-
-/**
- * Returns the top tracks, refreshing the on-disk cache at most every few hours.
- * Falls back to a stale cache when Spotify is unreachable, and to an empty list
- * when nothing was ever cached.
- *
- * @return list<array{name:string,artists:string,url:string,cover:string,album:string}>
- */
-function spotify_top_tracks(int $limit = 5, string $timeRange = 'short_term'): array
-{
-    $cache = is_readable(SPOTIFY_TRACKS_CACHE_FILE)
-        ? json_decode((string) file_get_contents(SPOTIFY_TRACKS_CACHE_FILE), true)
-        : null;
-
-    $isUsable = is_array($cache)
-        && ($cache['version'] ?? 0) === SPOTIFY_CACHE_VERSION
-        && ($cache['time_range'] ?? '') === $timeRange
-        && ($cache['limit'] ?? 0) === $limit;
-
-    if ($isUsable && (time() - (int) ($cache['fetched_at'] ?? 0)) < SPOTIFY_CACHE_TTL) {
-        return $cache['tracks'];
-    }
-
-    $tracks = spotify_fetch_top_tracks($limit, $timeRange);
-    if ($tracks === null) {
-        return $isUsable && isset($cache['tracks']) ? $cache['tracks'] : [];
-    }
-
-    @file_put_contents(SPOTIFY_TRACKS_CACHE_FILE, json_encode([
-        'version' => SPOTIFY_CACHE_VERSION,
-        'fetched_at' => time(),
-        'time_range' => $timeRange,
-        'limit' => $limit,
-        'tracks' => $tracks,
-    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), LOCK_EX);
-
-    return $tracks;
-}
-
-/**
- * Returns the top artists, refreshing the on-disk cache at most every few hours.
- * Falls back to a stale cache when Spotify is unreachable, and to an empty list
- * when nothing was ever cached.
- *
- * @return list<array{name:string,url:string,image:string}>
- */
-function spotify_top_artists(int $limit = 5, string $timeRange = 'short_term'): array
-{
-    $cache = is_readable(SPOTIFY_ARTISTS_CACHE_FILE)
-        ? json_decode((string) file_get_contents(SPOTIFY_ARTISTS_CACHE_FILE), true)
-        : null;
-
-    $isUsable = is_array($cache)
-        && ($cache['version'] ?? 0) === SPOTIFY_CACHE_VERSION
-        && ($cache['time_range'] ?? '') === $timeRange
-        && ($cache['limit'] ?? 0) === $limit;
-
-    if ($isUsable && (time() - (int) ($cache['fetched_at'] ?? 0)) < SPOTIFY_CACHE_TTL) {
-        return $cache['artists'];
-    }
-
-    $artists = spotify_fetch_top_artists($limit, $timeRange);
-    if ($artists === null) {
-        return $isUsable && isset($cache['artists']) ? $cache['artists'] : [];
-    }
-
-    @file_put_contents(SPOTIFY_ARTISTS_CACHE_FILE, json_encode([
-        'version' => SPOTIFY_CACHE_VERSION,
-        'fetched_at' => time(),
-        'time_range' => $timeRange,
-        'limit' => $limit,
-        'artists' => $artists,
-    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), LOCK_EX);
-
-    return $artists;
-}
-
-/**
- * Reads cache metadata for a given Spotify cache file.
- *
- * @return array{fetched_at:int|null,next_refresh_at:int|null}
- */
-function spotify_cache_meta(string $cacheFile, int $limit, string $timeRange): array
-{
-    $cache = is_readable($cacheFile)
-        ? json_decode((string) file_get_contents($cacheFile), true)
-        : null;
-
-    $isUsable = is_array($cache)
-        && ($cache['version'] ?? 0) === SPOTIFY_CACHE_VERSION
-        && ($cache['time_range'] ?? '') === $timeRange
-        && ($cache['limit'] ?? 0) === $limit;
-
-    if (!$isUsable) {
-        return ['fetched_at' => null, 'next_refresh_at' => null];
-    }
-
-    $fetchedAt = (int) ($cache['fetched_at'] ?? 0);
-    if ($fetchedAt <= 0) {
-        return ['fetched_at' => null, 'next_refresh_at' => null];
-    }
-
-    return [
-        'fetched_at' => $fetchedAt,
-        'next_refresh_at' => $fetchedAt + SPOTIFY_CACHE_TTL,
-    ];
+    return array_slice(spotify_cached_top('tracks', $timeRange)['items'], 0, max(0, $limit));
 }

@@ -12,7 +12,7 @@ import { useMiniGame, type Status } from "./useMiniGame";
 
 const BOOT_MS = 900;
 
-export default function AboutMiniGame({ lang }: { lang: Lang }) {
+export default function ProfileRecovery({ lang }: { lang: Lang }) {
   const [open, setOpen] = useState(false);
   const [booting, setBooting] = useState(false);
   const [choice, setChoice] = useState<{ view: "board" | "files"; status: Status }>();
@@ -75,7 +75,7 @@ export default function AboutMiniGame({ lang }: { lang: Lang }) {
           <h2 className="miniGameHeadline" id="minigame-headline">{copy.headline}</h2>
           <p className="miniGameSub">{copy.subtext}</p>
           <div className="miniGameActions">
-            <button type="button" className="btn btnGhost" ref={launchButton} onClick={launch}>{copy.button}</button>
+            <button type="button" className="pill secondary" ref={launchButton} onClick={launch}>{copy.button}</button>
             <button type="button" className="miniGameSkip" onClick={() => {
               game.revealAll();
               setChoice({ view: "files", status: "complete" });
@@ -90,6 +90,7 @@ export default function AboutMiniGame({ lang }: { lang: Lang }) {
   return (
     <section className="miniGameStage" aria-labelledby="minigame-headline" onKeyDown={(event) => {
       if (event.key !== "Escape" || event.defaultPrevented) return;
+      event.preventDefault();
       if (popup) game.dismissPopup();
       else close();
     }}>

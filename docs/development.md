@@ -63,9 +63,9 @@ npm run build
 npm run preview        # http://localhost:8000
 ```
 
-`out/` contains no credentials by design, so the Spotify card there shows the
-build-time snapshot rather than live tracks. `npm run dev` reads the real
-`server/config/`, so it shows live data.
+The exported preview contains no credentials, so the Spotify card shows its
+labelled selection. The development server can show live data when the existing
+owner credentials and the publishing setting are configured.
 
 ## Where things live
 
@@ -122,3 +122,19 @@ arbitrary address in `From:` is what burns a domain's reputation.
 
 After deploying, send one test message and confirm it arrives. `mail()`
 returning true proves nothing.
+
+## Weekly schedule and music
+
+Add only entries you want published to `src/lib/public-calendar.ts`. Events
+created in the Week editor stay in that browser.
+
+The Offline page displays a labelled music selection while live data is
+unavailable. After confirming that your Spotify app tier permits the public
+portfolio use, enable `publish_top_items` in the server's existing Spotify
+configuration, or set `SPOTIFY_PUBLISH_TOP_ITEMS=1` there. The existing owner
+authorization and `user-top-read` scope serve both time ranges. Visitor sign-in
+is unnecessary.
+
+Set `SPOTIFY_PLAYLIST_URL` in `src/lib/music.ts` to publish a playlist link.
+The player loads after a visitor requests it and its container has at least 280
+pixels of usable width.

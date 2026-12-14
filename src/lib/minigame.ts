@@ -155,3 +155,5 @@ export function miniGameText(lang: Lang) {
   const items = lang === "en" ? original : original.map((fact, index) => ({ ...fact, ...LOCAL_FACTS[lang][index] }));
   return { copy: LOCAL_COPY[lang], items };
 }
+
+export const ARCADE_PATH = "/assets/arcade/arcade.html";

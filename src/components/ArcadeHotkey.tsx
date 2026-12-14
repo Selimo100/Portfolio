@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-const ARCADE_PATH = "/assets/arcade/arcade.html";
+import { ARCADE_PATH } from "@/lib/minigame";
 
 function isTypingTarget(target: EventTarget | null) {
   if (!(target instanceof HTMLElement)) return false;

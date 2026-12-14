@@ -8,26 +8,27 @@ function subscribe(callback: () => void) {
   return () => observer.disconnect();
 }
 
-function isLight() {
-  return document.documentElement.dataset.theme === "light";
+function isDark() {
+  return document.documentElement.dataset.theme === "dark";
 }
 
-export default function ThemeToggle({ label }: { label: string }) {
-  const light = useSyncExternalStore(subscribe, isLight, () => false);
+export default function ThemeToggle({ lightLabel, darkLabel }: { lightLabel: string; darkLabel: string }) {
+  const dark = useSyncExternalStore(subscribe, isDark, () => false);
+  const label = dark ? lightLabel : darkLabel;
 
   function toggle() {
-    const next = light ? "dark" : "light";
-    document.documentElement.dataset.theme = next;
+    const theme = dark ? "light" : "dark";
+    document.documentElement.dataset.theme = theme;
     try {
-      localStorage.setItem("theme", next);
+      localStorage.setItem("theme", theme);
     } catch {
       /* The current document still reflects the choice. */
     }
   }
 
   return (
-    <button type="button" className="iconBtn" onClick={toggle} title={label} aria-label={label} aria-pressed={light}>
-      <span aria-hidden="true">{light ? "☀" : "☾"}</span>
+    <button type="button" className="icon" onClick={toggle} title={label} aria-label={label}>
+      <span aria-hidden="true">{dark ? "☀" : "☾"}</span>
     </button>
   );
 }

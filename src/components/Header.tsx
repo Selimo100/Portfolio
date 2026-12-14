@@ -1,59 +1,49 @@
 "use client";
 
-import { useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import LangMenu from "./LangMenu";
+import { CALENDAR_COPY } from "@/lib/calendar-copy";
+import { LANGS, href, pagePath, isLang, type Lang } from "@/lib/i18n";
+import { PORTFOLIO_COPY } from "@/lib/portfolio-copy";
+import type { Translation } from "@/lib/content";
+import Brand from "./Brand";
 import ThemeToggle from "./ThemeToggle";
-import { href, type Lang } from "@/lib/i18n";
-import { EDITORIAL, type Translation } from "@/lib/content";
 
-const PRIMARY = ["work", "about", "contact"] as const;
+const NAVIGATION = ["home", "work", "week", "about", "offline", "contact"] as const;
 
 export default function Header({ lang, nav }: { lang: Lang; nav: Translation["nav"] }) {
-  const [open, setOpen] = useState(false);
-  const toggle = useRef<HTMLButtonElement>(null);
   const pathname = usePathname() ?? href(lang);
-  const rest = pathname.replace(/^\/[a-z]{2}/, "") || "/";
-  const copy = EDITORIAL[lang];
+  const copy = PORTFOLIO_COPY[lang];
 
   return (
-    <header className="header">
-      <div className="headerInner" onKeyDown={(event) => {
-        if (event.key === "Escape" && open && !event.defaultPrevented) {
-          setOpen(false);
-          toggle.current?.focus();
-        }
-      }}>
-        <Link className="brand" href={href(lang)} onClick={() => setOpen(false)} aria-label="Selina Mogicato">
-          <span className="brandMark" aria-hidden="true">
-            <Image src="/assets/images/Logo.png" alt="" width={31} height={31} />
-          </span>
-          <span className="brandName">Selina Mogicato</span>
+    <header className="shell top">
+      <Link className="brand" href={href(lang)}><Brand /></Link>
+      <nav aria-label={copy.nav}>
+        {NAVIGATION.map((page) => {
+          const target = href(lang, pagePath(page));
+          return (
+            <Link key={page} className={page === "contact" ? "nav-contact" : undefined}
+              aria-current={pathname === target ? "page" : undefined} href={target}>
+              {page === "week" ? CALENDAR_COPY[lang].nav : page === "offline" ? "Offline" : nav[page]}
+            </Link>
+          );
+        })}
+      </nav>
+      <div className="tools">
+        <select className="lang" aria-label={copy.lang} value={lang} onChange={(event) => {
+          const next = event.target.value;
+          if (!isLang(next)) return;
+          // A full document navigation keeps the locale and early theme script in sync.
+          const target = new URL(`/${next}${pathname.slice(3) || "/"}${window.location.hash}`, window.location.origin);
+          window.location.assign(target.href);
+        }}>
+          {LANGS.map((code) => <option key={code} value={code}>{code.toUpperCase()}</option>)}
+        </select>
+        <ThemeToggle lightLabel={copy.light} darkLabel={copy.dark} />
+        <Link className="pill slim contact-top" href={href(lang, "contact")}
+          aria-current={pathname === href(lang, "contact") ? "page" : undefined}>
+          {nav.contact} <span aria-hidden="true">↗</span>
         </Link>
-
-        <button type="button" className="iconBtn navToggle" ref={toggle} onClick={() => setOpen(!open)}
-          aria-expanded={open} aria-controls="primary-navigation" aria-label={copy.mainNav}>
-          <span aria-hidden="true">{open ? "×" : "☰"}</span>
-        </button>
-
-        <nav id="primary-navigation" className="nav" data-open={open} aria-label={copy.mainNav}>
-          {PRIMARY.map((page) => {
-            const target = href(lang, page);
-            return (
-              <Link key={page} className="navLink" href={target}
-                aria-current={pathname === target ? "page" : undefined} onClick={() => setOpen(false)}>
-                {nav[page]}
-              </Link>
-            );
-          })}
-        </nav>
-
-        <div className="headerTools">
-          <ThemeToggle label={copy.theme} />
-          <LangMenu lang={lang} path={rest} label={copy.language} />
-        </div>
       </div>
     </header>
   );

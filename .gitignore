@@ -35,6 +35,8 @@ server/storage/ratelimit/
 server/storage/rate-limit-salt
 server/config/spotify.php
 server/storage/spotify-top-tracks.json
+server/storage/spotify-top-v3.json*
+server/storage/.spotify-*
 
 # Next.js
 .next/

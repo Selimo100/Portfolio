@@ -4,7 +4,8 @@ import Footer from "@/components/Footer";
 import Momo from "@/components/Momo";
 import Document, { SITE_METADATA } from "../document";
 import ArcadeHotkey from "@/components/ArcadeHotkey";
-import { EDITORIAL, TRANSLATIONS } from "@/lib/content";
+import { TRANSLATIONS } from "@/lib/content";
+import { PORTFOLIO_COPY } from "@/lib/portfolio-copy";
 import { LANGS, isLang } from "@/lib/i18n";
 
 export const metadata = SITE_METADATA;
@@ -26,9 +27,9 @@ export default async function LangLayout({
   const t = TRANSLATIONS[lang];
 
   return (
-    <Document lang={lang}>
+    <Document lang={lang === "de" ? "de-CH" : lang}>
       <div className="appShell" data-lang={lang}>
-        <a className="skipLink" href="#main">{EDITORIAL[lang].skip}</a>
+        <a className="skip" href="#main">{PORTFOLIO_COPY[lang].skip}</a>
         <Header lang={lang} nav={t.nav} />
         <div id="main" className="appMain" tabIndex={-1}>{children}</div>
         <Footer lang={lang} t={t} />

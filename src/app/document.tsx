@@ -7,11 +7,8 @@ export const SITE_METADATA: Metadata = {
   description:
     "Apprentice application developer in Zurich, building structured web and mobile software.",
   icons: {
-    icon: [
-      { url: "/assets/images/favicon/favicon.svg", type: "image/svg+xml" },
-      { url: "/assets/images/favicon/favicon-96x96.png", sizes: "96x96" },
-    ],
-    shortcut: "/assets/images/favicon/favicon.ico",
+    icon: { url: "/assets/images/Logo.png", type: "image/png" },
+    shortcut: "/assets/images/Logo.png",
     apple: "/assets/images/favicon/apple-touch-icon.png",
   },
   manifest: "/assets/images/favicon/site.webmanifest",
@@ -21,24 +18,12 @@ export const SITE_METADATA: Metadata = {
  * Applies the stored theme before first paint so the page never flashes the
  * wrong palette. Kept inline and tiny for that reason.
  */
-const themeScript = `(function(){try{var t=localStorage.getItem("theme");if(!t){t=window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}})();`;
+const themeScript = `(function(){try{var t=localStorage.getItem("theme");document.documentElement.dataset.theme=t==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}})();`;
 
 export default function Document({ lang, children }: { lang: string; children: React.ReactNode }) {
   return (
     <html lang={lang} suppressHydrationWarning>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        {/* Both App Router root layouts render this shared head. */}
-        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link
-          href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
-          rel="stylesheet"
-        />
-        <link
-          href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css"
-          rel="stylesheet"
-        />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>{children}</body>

@@ -85,7 +85,7 @@ export default function Momo({ lang, momo }: { lang: Lang; momo: Translation["mo
         aria-controls={open ? "momo-panel" : undefined}
         data-open={open}
       >
-        <MomoMark size={26} />
+        <MomoMark size={17} /> Momo
       </button>
 
       {open && (
@@ -145,7 +145,7 @@ export default function Momo({ lang, momo }: { lang: Lang; momo: Translation["mo
               placeholder={momo.label}
               aria-label={momo.label}
             />
-            <button className="btn btnPrimary" style={{ padding: "0 16px" }} disabled={busy} aria-label={EDITORIAL[lang].momoSend}>
+            <button className="pill" disabled={busy} aria-label={EDITORIAL[lang].momoSend}>
               <span aria-hidden="true">→</span>
             </button>
           </form>

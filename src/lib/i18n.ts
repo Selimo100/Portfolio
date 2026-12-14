@@ -14,10 +14,7 @@ export function href(lang: Lang, path = ""): string {
   return `/${lang}${path ? `/${path}` : ""}/`;
 }
 
-/** The pages that appear in the header, in order. */
-export const PAGES = ["home", "work", "about", "stack", "karate", "contact"] as const;
-
-export type Page = (typeof PAGES)[number];
+export type Page = "home" | "work" | "week" | "about" | "offline" | "karate" | "contact" | "stack" | "imprint";
 
 export function pagePath(page: Page): string {
   return page === "home" ? "" : page;

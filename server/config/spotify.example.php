@@ -3,10 +3,9 @@
 declare(strict_types=1);
 
 /**
- * Example configuration for the Spotify top-tracks widget.
+ * Example configuration for the Spotify On repeat card.
  *
- * Without this file (or the matching environment variables) the About section
- * simply hides the music list, so the site keeps working unconfigured.
+ * Offline shows the labelled personal selection while live data is disabled.
  *
  *   cp config/spotify.example.php config/spotify.php
  *
@@ -15,6 +14,10 @@ declare(strict_types=1);
  */
 
 return [
+    // Enable after confirming the app tier permits this public portfolio use.
+    // The equivalent environment setting is SPOTIFY_PUBLISH_TOP_ITEMS=1.
+    'publish_top_items' => false,
+
     // From https://developer.spotify.com/dashboard (SPOTIFY_CLIENT_ID).
     'client_id' => '',
 

@@ -1,6 +1,7 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { TRANSLATIONS } from "@/lib/content";
-import { LANGS, isLang } from "@/lib/i18n";
+import { LANGS, href, isLang } from "@/lib/i18n";
+import { PORTFOLIO_COPY } from "@/lib/portfolio-copy";
 
 export function generateStaticParams() {
   return LANGS.map((lang) => ({ lang }));
@@ -8,45 +9,25 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
-  const t = TRANSLATIONS[isLang(lang) ? lang : "en"];
-  return { title: `${t.nav.karate} · Selina Mogicato`, description: t.karate.blurb };
+  return {
+    title: "Offline · Selina Mogicato",
+    alternates: { canonical: new URL(href(isLang(lang) ? lang : "en", "offline"), "https://selina.mogicato.ch").href },
+  };
 }
 
-export default async function KaratePage({ params }: { params: Promise<{ lang: string }> }) {
+export default async function KarateCompatibility({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   if (!isLang(lang)) notFound();
-  const t = TRANSLATIONS[lang];
-
+  const target = href(lang, "offline");
   return (
-    <main className="page shell editorialPage innerPage">
-      <header className="tile tilePad pageIntro">
-        <h1 className="pageTitle">{t.nav.karate}</h1>
-        <p className="lede">{t.karate.blurb}</p>
+    <main className="shell">
+      <script dangerouslySetInnerHTML={{
+        __html: `location.replace(${JSON.stringify(target)}+location.search+(location.hash||"#karate"));`,
+      }} />
+      <header className="heading">
+        <h1>Offline</h1>
+        <p><Link href={`${target}#karate`}>{PORTFOLIO_COPY[lang].toKarate}</Link></p>
       </header>
-
-      <div className="editorialGrid storyGrid">
-        {t.karateCards.map((card) => (
-          <section className="tile tilePad storyTile" key={card.title}>
-            <h2>{card.title}</h2>
-            <p>{card.text}</p>
-          </section>
-        ))}
-      </div>
-
-      <section className="tile tilePad">
-        <h2>{t.karate.milestones}</h2>
-        <ol className="timeline">
-          {t.karateTimeline.map((entry) => (
-            <li className="timelineRow" key={`${entry.when}-${entry.what}`}>
-              <span className="timelineWhen">{entry.when}</span>
-              <div>
-                <h3 className="timelineWhat">{entry.what}</h3>
-                <p className="timelineWhere">{entry.note}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
     </main>
   );
 }

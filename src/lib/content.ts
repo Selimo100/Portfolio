@@ -246,6 +246,25 @@ const PROJECTS: Project[] = [
     desc: { en: "A full-stack app for Swiss apprentices to track grades, calculate weighted averages and plan for a target grade.", de: "Eine Full-Stack-App für Lernende in der Schweiz, um Noten zu erfassen, gewichtete Durchschnitte zu berechnen und eine Zielnote zu planen.", it: "Un’app full-stack per apprendisti in Svizzera che registra i voti, calcola le medie ponderate e aiuta a raggiungere un voto obiettivo." } },
 ];
 
+// Move a row to change the project order everywhere.
+// Set featured to true to show it on Home. The first featured project leads.
+export const PROJECT_DISPLAY: readonly { id: string; featured: boolean }[] = [
+  { id: "momento", featured: true },
+  { id: "gradia", featured: true },
+  { id: "homelab", featured: true },
+  { id: "vibra", featured: true },
+  { id: "yumigo", featured: true },
+  { id: "kaisho", featured: false },
+  { id: "rummy", featured: false },
+  { id: "work", featured: false },
+];
+
+const projectsById = new Map(PROJECTS.map((project) => [project.id, project]));
+export const ORDERED_PROJECTS = [...new Set([...PROJECT_DISPLAY.map(({ id }) => id), ...projectsById.keys()])]
+  .flatMap((id) => projectsById.get(id) ?? []);
+const featuredIds = new Set(PROJECT_DISPLAY.filter(({ featured }) => featured).map(({ id }) => id));
+export const FEATURED_PROJECTS = ORDERED_PROJECTS.filter(({ id }) => featuredIds.has(id));
+
 const STACK: StackGroup[] = [
   { group: "Languages", items: [{ name: "Java", icon: "devicon-java-plain colored" }, { name: "TypeScript", icon: "devicon-typescript-plain colored" }, { name: "JavaScript", icon: "devicon-javascript-plain colored" }, { name: "PHP", icon: "devicon-php-plain colored" }, { name: "Python", icon: "devicon-python-plain colored" }, { name: "HTML", icon: "devicon-html5-plain colored" }, { name: "CSS", icon: "devicon-css3-plain colored" }, { name: "Markdown", icon: "devicon-markdown-original" }] },
   { group: "Frontend", items: [{ name: "React", icon: "devicon-react-original colored" }, { name: "Vue.js", icon: "devicon-vuejs-plain colored" }, { name: "Next.js", icon: "devicon-nextjs-plain" }, { name: "Vite", icon: "devicon-vitejs-plain colored" }, { name: "Tailwind", icon: "devicon-tailwindcss-plain colored" }, { name: "Bootstrap", icon: "devicon-bootstrap-plain colored" }, { name: "React Router", icon: "devicon-reactrouter-plain colored" }] },
@@ -270,15 +289,15 @@ const MUSIC = {
 };
 
 const TRACKS: Track[] = [
-  { n: "1", title: "سطلانة - من فيلم بعد الشر", artist: "Abd El Basset Hamouda, Mahmoud El Leithy, Hamdy Batshan, Ali Rabee, Osos, H…" },
-  { n: "2", title: "Poesie Clandestine", artist: "LDA, Aka 7even" },
-  { n: "3", title: "YAMA", artist: "DYSTINCT" }
+  { n: "1", title: "سطلانة - من فيلم بعد الشر", artist: "Abd El Basset Hamouda, Mahmoud El Leithy, Hamdy Batshan, Ali Rabee, Osos, Hassan El Kholaey", url: "https://open.spotify.com/track/3q62BnB25iCCFCFGEIF2mW", cover: "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e023efd711a07d7ad3af56f4524" },
+  { n: "2", title: "Poesie Clandestine", artist: "LDA, Aka 7even", url: "https://open.spotify.com/track/730yruXTNk2KvXdbCNzXpR", cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02c3528a1f7556e36edb0b0cf8" },
+  { n: "3", title: "YAMA", artist: "DYSTINCT", url: "https://open.spotify.com/track/1GBn2lt8KfovKFP5gHPgMt", cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02a3ecf5c72b31ca2508bb4ad4" }
 ];
 
 const ARTISTS: Artist[] = [
-  { n: "1", name: "DYSTINCT" },
-  { n: "2", name: "LDA" },
-  { n: "3", name: "Aka 7even" }
+  { n: "1", name: "DYSTINCT", url: "https://open.spotify.com/artist/1cKyknhftNKXCjMBd2hDrG", image: "https://image-cdn-ak.spotifycdn.com/image/ab67616100005174d3d6c6781a76424ad79d7037" },
+  { n: "2", name: "LDA", url: "https://open.spotify.com/artist/5FwDaIGy29GQC5d0MR7fKf", image: "https://image-cdn-fa.spotifycdn.com/image/ab67616100005174f38600aea0709ebb3509edbb" },
+  { n: "3", name: "Aka 7even", url: "https://open.spotify.com/artist/0lQtBhjEJpoOroQS6fbWMc", image: "https://image-cdn-ak.spotifycdn.com/image/ab676161000051744ebccf989ea7e0b50d6cfb5a" }
 ];
 
 export type Translation = (typeof T)["en"];
@@ -471,6 +490,7 @@ export const PROJECT_DETAILS: Record<string, { alt: LocalText; context: LocalTex
   },
   rummy: {
     alt: { en: "Rummy scoring site project artwork", de: "Projektbild der Rummy-Website", it: "Immagine del sito dei punteggi di Rummy" },
+    media: [{ src: "Rummy.png", width: 1893, height: 896, alt: { en: "Rummy scorekeeping dashboard", de: "Punkteübersicht von Rummy", it: "Panoramica dei punteggi di Rummy" } }],
     context: { en: "I used PHP and SQL to build a scorekeeper for my secondary school final project. My family still uses it for games.", de: "Als Abschlussarbeit an der Sekundarschule baute ich mit PHP und SQL eine Punkteverwaltung, die meine Familie bis heute beim Spielen nutzt.", it: "Come progetto finale della scuola secondaria ho realizzato un registro dei punteggi con PHP e SQL. La mia famiglia lo usa ancora quando gioca." },
   },
 };
